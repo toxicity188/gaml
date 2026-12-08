@@ -56,6 +56,10 @@ public final class YamlConfig {
     /**
      * Creates a builder for a configuration file.
      *
+     * <pre>{@code
+     * var config = YamlConfig.builder(path).createIfMissing(true).build();
+     * }</pre>
+     *
      * @param path file location or path to the selected YAML node
      * @return an independent builder
      *
@@ -68,6 +72,11 @@ public final class YamlConfig {
     /**
      * Returns the live root. Successful reload or update can replace it.
      *
+     * <pre>{@code
+     * YamlMapping root = config.root();
+     * root.put("port", new YamlScalar(8080));
+     * }</pre>
+     *
      * @return the mutable root
      *
      * @since 1.0.0
@@ -78,6 +87,11 @@ public final class YamlConfig {
 
     /**
      * Loads a detached candidate and publishes it after any automatic save succeeds.
+     *
+     * <pre>{@code
+     * config.reload();
+     * YamlMapping current = config.root();
+     * }</pre>
      *
      * @throws IOException           if reading or writing fails
      * @throws ConfigUpdateException if the root, version or migration is invalid
@@ -106,6 +120,11 @@ public final class YamlConfig {
     /**
      * Reconciles a detached candidate in memory and publishes actual changes.
      *
+     * <pre>{@code
+     * UpdateResult result = config.update();
+     * if (result.changed()) config.save();
+     * }</pre>
+     *
      * @return an immutable change and warning report
      * @throws ConfigUpdateException if defaults are missing or reconciliation fails
      *
@@ -126,6 +145,11 @@ public final class YamlConfig {
     /**
      * Atomically replaces the target file with the current UTF-8 document.
      *
+     * <pre>{@code
+     * config.set("server.port", 9090);
+     * config.save();
+     * }</pre>
+     *
      * @throws IOException if reading or writing fails
      *
      * @since 1.0.0
@@ -136,6 +160,10 @@ public final class YamlConfig {
 
     /**
      * Looks up a subtree. Untyped access returns a live node. Typed access binds a detached value. A supplied fallback applies only to missing paths.
+     *
+     * <pre>{@code
+     * YamlElement node = config.get(YamlPath.of("permissions", "plugin.admin"));
+     * }</pre>
      *
      * @param path file location or path to the selected YAML node
      * @return the node or bound value, or null when absent or bound to null
@@ -149,6 +177,10 @@ public final class YamlConfig {
     /**
      * Looks up a subtree. Untyped access returns a live node. Typed access binds a detached value. A supplied fallback applies only to missing paths.
      *
+     * <pre>{@code
+     * YamlElement node = config.get("servers[0].host");
+     * }</pre>
+     *
      * @param path file location or path to the selected YAML node
      * @return the node or bound value, or null when absent or bound to null
      *
@@ -160,6 +192,10 @@ public final class YamlConfig {
 
     /**
      * Checks whether the selected path exists, including explicit null.
+     *
+     * <pre>{@code
+     * boolean present = config.contains(YamlPath.of("permissions", "plugin.admin"));
+     * }</pre>
      *
      * @param path file location or path to the selected YAML node
      * @return true when the path exists
@@ -173,6 +209,10 @@ public final class YamlConfig {
     /**
      * Checks whether the selected path exists, including explicit null.
      *
+     * <pre>{@code
+     * boolean present = config.contains("server.port");
+     * }</pre>
+     *
      * @param path file location or path to the selected YAML node
      * @return true when the path exists
      *
@@ -184,6 +224,11 @@ public final class YamlConfig {
 
     /**
      * Looks up a subtree. Untyped access returns a live node. Typed access binds a detached value. A supplied fallback applies only to missing paths.
+     *
+     * <pre>{@code
+     * var type = new TypeToken<List<String>>() {};
+     * List<String> hosts = config.get(YamlPath.of("hosts"), type);
+     * }</pre>
      *
      * @param <T>  bound Java type
      * @param path file location or path to the selected YAML node
@@ -200,6 +245,10 @@ public final class YamlConfig {
     /**
      * Looks up a subtree. Untyped access returns a live node. Typed access binds a detached value. A supplied fallback applies only to missing paths.
      *
+     * <pre>{@code
+     * String host = config.get(YamlPath.of("server").child("host"), String.class);
+     * }</pre>
+     *
      * @param <T>  bound Java type
      * @param path file location or path to the selected YAML node
      * @param type complete expected Java type
@@ -213,6 +262,11 @@ public final class YamlConfig {
 
     /**
      * Looks up a subtree. Untyped access returns a live node. Typed access binds a detached value. A supplied fallback applies only to missing paths.
+     *
+     * <pre>{@code
+     * var type = new TypeToken<List<String>>() {};
+     * List<String> hosts = config.get("hosts", type);
+     * }</pre>
      *
      * @param <T>  bound Java type
      * @param path file location or path to the selected YAML node
@@ -228,6 +282,11 @@ public final class YamlConfig {
     /**
      * Looks up a subtree. Untyped access returns a live node. Typed access binds a detached value. A supplied fallback applies only to missing paths.
      *
+     * <pre>{@code
+     * record Server(String host, int port) {}
+     * Server server = config.get("server", Server.class);
+     * }</pre>
+     *
      * @param <T>  bound Java type
      * @param path file location or path to the selected YAML node
      * @param type complete expected Java type
@@ -241,6 +300,10 @@ public final class YamlConfig {
 
     /**
      * Looks up a subtree. Untyped access returns a live node. Typed access binds a detached value. A supplied fallback applies only to missing paths.
+     *
+     * <pre>{@code
+     * String host = config.get("server.host", String.class, "localhost");
+     * }</pre>
      *
      * @param <T>      bound Java type
      * @param path     file location or path to the selected YAML node
@@ -257,6 +320,10 @@ public final class YamlConfig {
     /**
      * Reads a string through the configured adapters.
      *
+     * <pre>{@code
+     * String host = config.getString("server.host");
+     * }</pre>
+     *
      * @param path file location or path to the selected YAML node
      * @return the string, possibly null, or the supplied fallback when missing
      *
@@ -268,6 +335,10 @@ public final class YamlConfig {
 
     /**
      * Reads a string through the configured adapters.
+     *
+     * <pre>{@code
+     * String host = config.getString("server.host", "localhost");
+     * }</pre>
      *
      * @param path     file location or path to the selected YAML node
      * @param fallback value for a missing path
@@ -282,6 +353,10 @@ public final class YamlConfig {
     /**
      * Reads a primitive through the configured adapters. A supplied fallback applies only when missing.
      *
+     * <pre>{@code
+     * int port = config.getInt("server.port");
+     * }</pre>
+     *
      * @param path file location or path to the selected YAML node
      * @return the bound primitive
      * @throws ConfigUpdateException if a required path is missing
@@ -294,6 +369,10 @@ public final class YamlConfig {
 
     /**
      * Reads a primitive through the configured adapters. A supplied fallback applies only when missing.
+     *
+     * <pre>{@code
+     * int port = config.getInt("server.port", 8080);
+     * }</pre>
      *
      * @param path     file location or path to the selected YAML node
      * @param fallback value for a missing path
@@ -309,6 +388,10 @@ public final class YamlConfig {
     /**
      * Reads a primitive through the configured adapters. A supplied fallback applies only when missing.
      *
+     * <pre>{@code
+     * long timeout = config.getLong("timeout-ms");
+     * }</pre>
+     *
      * @param path file location or path to the selected YAML node
      * @return the bound primitive
      * @throws ConfigUpdateException if a required path is missing
@@ -322,6 +405,10 @@ public final class YamlConfig {
     /**
      * Reads a primitive through the configured adapters. A supplied fallback applies only when missing.
      *
+     * <pre>{@code
+     * boolean enabled = config.getBoolean("server.enabled");
+     * }</pre>
+     *
      * @param path file location or path to the selected YAML node
      * @return the bound primitive
      * @throws ConfigUpdateException if a required path is missing
@@ -334,6 +421,10 @@ public final class YamlConfig {
 
     /**
      * Reads a primitive through the configured adapters. A supplied fallback applies only when missing.
+     *
+     * <pre>{@code
+     * double ratio = config.getDouble("server.ratio");
+     * }</pre>
      *
      * @param path file location or path to the selected YAML node
      * @return the bound primitive
@@ -353,6 +444,11 @@ public final class YamlConfig {
     /**
      * Binds the current root to a detached Java object.
      *
+     * <pre>{@code
+     * record Settings(int port) {}
+     * Settings settings = config.read(Settings.class);
+     * }</pre>
+     *
      * @param <T>  bound Java type
      * @param type complete expected Java type
      * @return the bound value
@@ -366,6 +462,11 @@ public final class YamlConfig {
     /**
      * Binds the current root to a detached Java object.
      *
+     * <pre>{@code
+     * var type = new TypeToken<Map<String, List<String>>>() {};
+     * Map<String, List<String>> settings = config.read(type);
+     * }</pre>
+     *
      * @param <T>  bound Java type
      * @param type complete expected Java type
      * @return the bound value
@@ -378,6 +479,10 @@ public final class YamlConfig {
 
     /**
      * Replaces an entire subtree and its descendants. Missing mapping ancestors are created.
+     *
+     * <pre>{@code
+     * config.set(YamlPath.of("permissions", "plugin.admin"), true);
+     * }</pre>
      *
      * @param path  file location or path to the selected YAML node
      * @param value replacement Java value, possibly null
@@ -394,6 +499,10 @@ public final class YamlConfig {
     /**
      * Replaces an entire subtree and its descendants. Missing mapping ancestors are created.
      *
+     * <pre>{@code
+     * config.set("server.port", 9090);
+     * }</pre>
+     *
      * @param path  file location or path to the selected YAML node
      * @param value replacement Java value, possibly null
      * @throws ConfigUpdateException if traversal crosses an incompatible ancestor
@@ -407,6 +516,10 @@ public final class YamlConfig {
     /**
      * Removes a subtree and returns ownership to the caller.
      *
+     * <pre>{@code
+     * YamlElement previous = config.remove(YamlPath.of("permissions", "plugin.admin"));
+     * }</pre>
+     *
      * @param path file location or path to the selected YAML node
      * @return the removed subtree or null if missing
      * @throws ConfigUpdateException if the path denotes the root or crosses an incompatible ancestor
@@ -419,6 +532,10 @@ public final class YamlConfig {
 
     /**
      * Removes a subtree and returns ownership to the caller.
+     *
+     * <pre>{@code
+     * YamlElement previous = config.remove("server.port");
+     * }</pre>
      *
      * @param path file location or path to the selected YAML node
      * @return the removed subtree or null if missing

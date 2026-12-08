@@ -169,6 +169,13 @@ public record UpdatePolicy(Missing missing, Unknown unknown, Comments comments, 
     /**
      * Copies ignored paths and validates the policy selections.
      *
+     * <pre>{@code
+     * var policy = new UpdatePolicy(UpdatePolicy.Missing.ADD, UpdatePolicy.Unknown.KEEP,
+     *         UpdatePolicy.Comments.REPLACE, UpdatePolicy.Mismatch.KEEP, UpdatePolicy.Nulls.KEEP,
+     *         UpdatePolicy.Order.DEFAULTS_FIRST, Set.of(YamlPath.of("local")));
+     * builder.updatePolicy(policy);
+     * }</pre>
+     *
      * @param missing  handling of absent default keys
      * @param unknown  handling of user keys absent from defaults
      * @param comments comment reconciliation policy

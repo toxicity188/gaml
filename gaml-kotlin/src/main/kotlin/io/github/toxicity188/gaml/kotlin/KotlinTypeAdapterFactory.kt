@@ -27,6 +27,12 @@ class KotlinTypeAdapterFactory : TypeAdapterFactory {
     /**
      * Creates a constructor adapter for [type] using the settings of [gaml].
      * Returns null to continue adapter lookup for types outside this factory's scope.
+     *
+     * ```kotlin
+     * val binder = GamlBuilder().registerTypeAdapterFactory(KotlinTypeAdapterFactory()).create()
+     * val server = binder.fromYaml<Server>("host: localhost")
+     * ```
+     *
      * @throws YamlBindingException for unsupported constructor shapes or conflicting annotations
      */
     override fun <T> create(gaml: Gaml, type: TypeToken<T>): TypeAdapter<T>? {

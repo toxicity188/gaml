@@ -12,6 +12,12 @@ import io.github.toxicity188.gaml.config.YamlPath;
 /**
  * Describes a preserved mismatch.
  *
+ * <pre>{@code
+ * for (var warning : result.warnings()) {
+ *     System.out.println(warning.path() + ": " + warning.message());
+ * }
+ * }</pre>
+ *
  * @param path    path of the preserved value
  * @param message reason for the warning
  *

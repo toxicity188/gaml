@@ -4,7 +4,7 @@ Use Java 17 and add the Kotlin artifact at the same version as core.
 
 ```kotlin
 dependencies {
-    implementation("io.github.toxicity188.gaml:gaml-kotlin:1.0.0")
+    implementation("io.github.toxicity188.gaml:gaml-kotlin:1.0.1")
 }
 ```
 

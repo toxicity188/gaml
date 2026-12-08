@@ -20,6 +20,10 @@ public interface DeserializationContext {
     /**
      * Binds a child node using the requested type and current diagnostic path.
      *
+     * <pre>{@code
+     * String host = context.deserialize(mapping.get("host"), String.class, "host");
+     * }</pre>
+     *
      * @param <T>   requested Java type
      * @param node  operation-owned source node
      * @param type  complete requested Java type
@@ -32,6 +36,10 @@ public interface DeserializationContext {
 
     /**
      * Binds a child node using the requested type and current diagnostic path.
+     *
+     * <pre>{@code
+     * String host = context.deserialize(mapping.get("host"), String.class, "host", localAdapter);
+     * }</pre>
      *
      * @param <T>     requested Java type
      * @param node    operation-owned source node
@@ -47,6 +55,10 @@ public interface DeserializationContext {
     /**
      * Binds a child node using the requested type and current diagnostic path.
      *
+     * <pre>{@code
+     * String host = context.deserialize(node, String.class);
+     * }</pre>
+     *
      * @param <T>  requested Java type
      * @param node operation-owned source node
      * @param type complete requested Java type
@@ -60,6 +72,10 @@ public interface DeserializationContext {
 
     /**
      * Returns the current diagnostic path.
+     *
+     * <pre>{@code
+     * String currentPath = context.path();
+     * }</pre>
      *
      * @return the path from the operation root
      *

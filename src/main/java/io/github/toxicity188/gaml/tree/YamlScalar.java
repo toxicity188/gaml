@@ -21,6 +21,10 @@ public final class YamlScalar extends YamlElement {
     /**
      * Creates a scalar with an immutable payload. Numeric inputs must be supported finite values.
      *
+     * <pre>{@code
+     * var host = new YamlScalar("localhost");
+     * }</pre>
+     *
      * @param value scalar payload
      *
      * @since 1.0.0
@@ -32,6 +36,10 @@ public final class YamlScalar extends YamlElement {
     /**
      * Creates a scalar with an immutable payload. Numeric inputs must be supported finite values.
      *
+     * <pre>{@code
+     * var enabled = new YamlScalar(true);
+     * }</pre>
+     *
      * @param value scalar payload
      *
      * @since 1.0.0
@@ -42,6 +50,10 @@ public final class YamlScalar extends YamlElement {
 
     /**
      * Creates a scalar with an immutable payload. Numeric inputs must be supported finite values.
+     *
+     * <pre>{@code
+     * var port = new YamlScalar(8080);
+     * }</pre>
      *
      * @param value scalar payload
      *
@@ -59,6 +71,10 @@ public final class YamlScalar extends YamlElement {
     /**
      * Returns the immutable scalar payload.
      *
+     * <pre>{@code
+     * Object value = new YamlScalar("ready").value();
+     * }</pre>
+     *
      * @return a String, Boolean, BigInteger or BigDecimal
      *
      * @since 1.0.0
@@ -69,6 +85,10 @@ public final class YamlScalar extends YamlElement {
 
     /**
      * Returns the scalar value as String.
+     *
+     * <pre>{@code
+     * String host = new YamlScalar("localhost").asString();
+     * }</pre>
      *
      * @return the exact value
      * @throws IllegalStateException if this is not a string scalar
@@ -83,6 +103,10 @@ public final class YamlScalar extends YamlElement {
     /**
      * Returns the scalar value as boolean.
      *
+     * <pre>{@code
+     * boolean enabled = new YamlScalar(true).asBoolean();
+     * }</pre>
+     *
      * @return the exact value
      * @throws IllegalStateException if this is not a boolean scalar
      *
@@ -95,6 +119,10 @@ public final class YamlScalar extends YamlElement {
 
     /**
      * Returns the scalar value as int.
+     *
+     * <pre>{@code
+     * int port = new YamlScalar(8080).asInt();
+     * }</pre>
      *
      * @return the exact value
      * @throws IllegalStateException if this is not a numeric scalar
@@ -109,6 +137,10 @@ public final class YamlScalar extends YamlElement {
     /**
      * Returns the scalar value as long.
      *
+     * <pre>{@code
+     * long timeout = new YamlScalar(3000).asLong();
+     * }</pre>
+     *
      * @return the exact value
      * @throws IllegalStateException if this is not a numeric scalar
      * @throws ArithmeticException if the value is fractional or outside the 64-bit range
@@ -121,6 +153,10 @@ public final class YamlScalar extends YamlElement {
 
     /**
      * Returns the scalar value as float.
+     *
+     * <pre>{@code
+     * float ratio = new YamlScalar(new BigDecimal("0.5")).asFloat();
+     * }</pre>
      *
      * @return the rounded numeric value
      * @throws IllegalStateException if this is not a numeric scalar
@@ -139,6 +175,10 @@ public final class YamlScalar extends YamlElement {
     /**
      * Returns the scalar value as double.
      *
+     * <pre>{@code
+     * double ratio = new YamlScalar(new BigDecimal("0.5")).asDouble();
+     * }</pre>
+     *
      * @return the rounded numeric value
      * @throws IllegalStateException if this is not a numeric scalar
      * @throws ArithmeticException if the value is rounded to infinity or a nonzero value rounds to zero
@@ -156,6 +196,10 @@ public final class YamlScalar extends YamlElement {
     /**
      * Returns the scalar value as BigInteger.
      *
+     * <pre>{@code
+     * BigInteger value = gaml.parse("9223372036854775808").root().asScalar().asBigInteger();
+     * }</pre>
+     *
      * @return the exact value
      * @throws IllegalStateException if this is not a numeric scalar
      * @throws ArithmeticException if the value is fractional
@@ -168,6 +212,10 @@ public final class YamlScalar extends YamlElement {
 
     /**
      * Returns the scalar value as BigDecimal.
+     *
+     * <pre>{@code
+     * BigDecimal ratio = gaml.parse("0.125").root().asScalar().asBigDecimal();
+     * }</pre>
      *
      * @return the exact value
      * @throws IllegalStateException if this is not a numeric scalar

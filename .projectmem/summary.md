@@ -6,6 +6,7 @@ _Last updated: 2026-12-08_
 gaml binds Java 17 values and manages configuration files on the same mutable, comment-aware YAML 1.2 tree. The single Gradle Java library uses SnakeYAML Engine for parsing and emission and GeAnTyRef for generic reflection.
 
 ## Recent issues
+- [DONE] #0018 Sandbox wrapper download for Gradle 9.9.3 fails with SocketException during build verification. [gradle/wrapper/gradle-wrapper.properties] (fixed)
 - [DONE] #0017 Kotlin constructor variance made ObjectAdapter reject List<T> fields whose constructor accepts List<? extends T>. [src/main/java/io/github/toxicity188/gaml/internal/bind/ObjectAdapter.java] (fixed)
 - [DONE] #0016 JAR audit found five SnakeYAML Engine 3.2 vendored escaper classes under org.snakeyaml.engine.external, outside the org.snakeyaml.engine.v2 relocation. [build.gradle.kts] (fixed)
 - [DONE] #0015 Gradle 9.9.3 deprecates the Kotlin DSL configurations.creating delegate used for the embedded dependency configuration. [build.gradle.kts:25] (fixed)
@@ -15,14 +16,14 @@ gaml binds Java 17 values and manages configuration files on the same mutable, c
 - [DONE] #0011 IntelliJ project inspection pass: first get_file_problems request timed out [gaml] (fixed)
 - [DONE] #0010 Ordinary Java getter annotations did not participate in property names or aliases. (fixed)
 - [DONE] #0009 Enum constants with class bodies selected a reflective adapter for their anonymous subclass. (fixed)
-- [DONE] #0008 A factory catching nested lookup failure could publish dependent adapters tied to abandoned placeholders. (fixed)
-- ...and 7 older fixed issues not shown (`pjm search`, or `get_issue(issue_id)` via MCP)
+- ...and 8 older fixed issues not shown (`pjm search`, or `get_issue(issue_id)` via MCP)
 
 ## Decisions
 - Refactor: refactor: fix problem [src/main/java/io/github/toxicity188/gaml/Gaml.java]
 - Use java-mesh's Yumi Licenser 4.0.0 and Vanniktech Maven Publish 0.37.0 for MIT headers and signed release publication. Preserve io.github.toxicity188.gaml:gaml and gate publishing on stable GitHub Release tags matching project_version. [build.gradle.kts:1]
 - Use Shadow 9.6.1 to make the relocated binary the Java component's API and runtime artifact, preserving Vanniktech signing, sources, Javadoc, and compile-only annotations. Isolate bundled dependencies from published metadata.
 - Use Dokka 2.3.0 HTML for the gaml-kotlin Maven javadoc classifier via Maven Publish 0.37.0 JavadocJar.Dokka. Verified all 76 generated files against the publication artifact on Gradle 9.9.3. [gaml-kotlin/build.gradle.kts]
+- Use BetterModel v3 defaults for Gradle configuration cache, build cache, parallel execution, UTF-8 and Kotlin official style. Keep Kotlin daemon sizing at its default for the smaller gaml build. [gradle.properties]
 
 ## Notes
 - New feature: feat: update API [src/main/java/io/github/toxicity188/gaml/Gaml.java]

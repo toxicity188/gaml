@@ -40,6 +40,10 @@ public final class YamlConfigBuilder {
     /**
      * Selects the shared binding configuration.
      *
+     * <pre>{@code
+     * var builder = YamlConfig.builder(path).gaml(gaml);
+     * }</pre>
+     *
      * @param value the designated setting
      * @return this builder
      *
@@ -52,6 +56,13 @@ public final class YamlConfigBuilder {
 
     /**
      * Parses and snapshots caller-owned defaults immediately. The stream remains open.
+     *
+     * <pre>{@code
+     * try (var in = new ByteArrayInputStream("port: 8080\n".getBytes(StandardCharsets.UTF_8))) {
+     *     builder.defaults(in);
+     * }
+     * var config = builder.build();
+     * }</pre>
      *
      * @param stream caller-owned UTF-8 stream; a missing resource fails
      * @return this builder
@@ -73,6 +84,10 @@ public final class YamlConfigBuilder {
     /**
      * Protects a path for monotonic integer versioning.
      *
+     * <pre>{@code
+     * builder.versionPath("config-version");
+     * }</pre>
+     *
      * @param value the designated setting
      * @return this builder
      *
@@ -84,6 +99,10 @@ public final class YamlConfigBuilder {
 
     /**
      * Protects a path for monotonic integer versioning.
+     *
+     * <pre>{@code
+     * builder.versionPath(YamlPath.of("metadata", "config.version"));
+     * }</pre>
      *
      * @param value the designated setting
      * @return this builder
@@ -99,6 +118,10 @@ public final class YamlConfigBuilder {
     /**
      * Controls automatic reconciliation on build and reload.
      *
+     * <pre>{@code
+     * builder.autoUpdate(true);
+     * }</pre>
+     *
      * @param enabled whether to enable this behavior
      * @return this builder
      *
@@ -111,6 +134,10 @@ public final class YamlConfigBuilder {
 
     /**
      * Controls persistence of automatic creation and reconciliation.
+     *
+     * <pre>{@code
+     * builder.autoUpdate(true).autoSave(true);
+     * }</pre>
      *
      * @param enabled whether to enable this behavior
      * @return this builder
@@ -125,6 +152,12 @@ public final class YamlConfigBuilder {
     /**
      * Controls creation of uniquely named backups before file replacement.
      *
+     * <pre>{@code
+     * var config = YamlConfig.builder(path).backup(true).build();
+     * config.set("port", 9090);
+     * config.save();
+     * }</pre>
+     *
      * @param enabled whether to enable this behavior
      * @return this builder
      *
@@ -137,6 +170,10 @@ public final class YamlConfigBuilder {
 
     /**
      * Allows initialization of an empty config when defaults and file are absent.
+     *
+     * <pre>{@code
+     * var config = YamlConfig.builder(path).createIfMissing(true).build();
+     * }</pre>
      *
      * @param enabled whether to enable this behavior
      * @return this builder
@@ -151,6 +188,13 @@ public final class YamlConfigBuilder {
     /**
      * Selects the immutable reconciliation settings.
      *
+     * <pre>{@code
+     * var policy = new UpdatePolicy(UpdatePolicy.Missing.ADD, UpdatePolicy.Unknown.KEEP,
+     *         UpdatePolicy.Comments.KEEP, UpdatePolicy.Mismatch.KEEP, UpdatePolicy.Nulls.KEEP,
+     *         UpdatePolicy.Order.PRESERVE_USER, Set.of());
+     * builder.updatePolicy(policy);
+     * }</pre>
+     *
      * @param value the designated setting
      * @return this builder
      *
@@ -163,6 +207,12 @@ public final class YamlConfigBuilder {
 
     /**
      * Registers one consecutive migration edge. Invalid or duplicate edges fail.
+     *
+     * <pre>{@code
+     * builder.versionPath("version").migration(1, 2, ctx -> {
+     *     if (ctx.contains("port")) ctx.move("port", "server.port");
+     * });
+     * }</pre>
      *
      * @param from     nonnegative starting version
      * @param to       starting version plus one
@@ -179,6 +229,10 @@ public final class YamlConfigBuilder {
 
     /**
      * Loads and validates the configuration using independent builder snapshots.
+     *
+     * <pre>{@code
+     * var config = YamlConfig.builder(path).createIfMissing(true).build();
+     * }</pre>
      *
      * @return the new mutable config
      * @throws IOException if reading or writing fails

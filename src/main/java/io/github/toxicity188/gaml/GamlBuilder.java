@@ -31,6 +31,10 @@ public final class GamlBuilder {
     /**
      * Creates a builder with strict scalar conversions and identity property naming.
      *
+     * <pre>{@code
+     * var builder = new GamlBuilder();
+     * }</pre>
+     *
      * @since 1.0.0
      */
     public GamlBuilder() {
@@ -47,6 +51,10 @@ public final class GamlBuilder {
     /**
      * Includes all null properties on object writes, including those optional on input.
      *
+     * <pre>{@code
+     * var gaml = new GamlBuilder().serializeNulls().create();
+     * }</pre>
+     *
      * @return this builder
      *
      * @since 1.0.0
@@ -58,6 +66,10 @@ public final class GamlBuilder {
 
     /**
      * Rejects unrecognized input properties.
+     *
+     * <pre>{@code
+     * var strict = new GamlBuilder().failOnUnknownProperties().create();
+     * }</pre>
      *
      * @return this builder
      *
@@ -71,6 +83,11 @@ public final class GamlBuilder {
     /**
      * Allows explicit scalar conversions during reading.
      *
+     * <pre>{@code
+     * var gaml = new GamlBuilder().coerceScalars().create();
+     * int port = gaml.fromYaml("'8080'", int.class);
+     * }</pre>
+     *
      * @return this builder
      *
      * @since 1.0.0
@@ -82,6 +99,10 @@ public final class GamlBuilder {
 
     /**
      * Selects the property naming policy.
+     *
+     * <pre>{@code
+     * var gaml = new GamlBuilder().namingPolicy(NamingPolicy.LOWER_CASE_WITH_DASHES).create();
+     * }</pre>
      *
      * @param value property naming policy
      * @return this builder
@@ -96,6 +117,11 @@ public final class GamlBuilder {
     /**
      * Registers an exact adapter or a one-direction converter.
      *
+     * <pre>{@code
+     * Type type = TypeToken.getParameterized(List.class, String.class).getType();
+     * builder.registerTypeAdapter(type, new StringListCodec());
+     * }</pre>
+     *
      * @param type    complete target type
      * @param adapter thread-safe adapter or directional converter
      * @return this builder
@@ -109,6 +135,11 @@ public final class GamlBuilder {
     /**
      * Registers an exact adapter or a one-direction converter.
      *
+     * <pre>{@code
+     * var type = TypeToken.getParameterized(List.class, String.class);
+     * builder.registerTypeAdapter(type, new StringListCodec());
+     * }</pre>
+     *
      * @param type    complete target type
      * @param adapter thread-safe adapter or directional converter
      * @return this builder
@@ -121,6 +152,11 @@ public final class GamlBuilder {
 
     /**
      * Registers an exact adapter.
+     *
+     * <pre>{@code
+     * // HostCodec implements TypeAdapter<Host>.
+     * builder.registerTypeAdapter(Host.class, new HostCodec());
+     * }</pre>
      *
      * @param <T> target value type
      * @param type target class
@@ -136,6 +172,11 @@ public final class GamlBuilder {
     /**
      * Registers an exact adapter.
      *
+     * <pre>{@code
+     * var type = new TypeToken<List<String>>() {};
+     * builder.registerTypeAdapter(type, new StringListCodec());
+     * }</pre>
+     *
      * @param <T> target value type
      * @param type complete target type
      * @param adapter thread-safe adapter
@@ -149,6 +190,11 @@ public final class GamlBuilder {
 
     /**
      * Registers an exact serializer.
+     *
+     * <pre>{@code
+     * builder.registerSerializer(Integer.class,
+     *         (port, type, ctx) -> new YamlScalar("port-" + port));
+     * }</pre>
      *
      * @param <T> target value type
      * @param type target class
@@ -164,6 +210,12 @@ public final class GamlBuilder {
     /**
      * Registers an exact serializer.
      *
+     * <pre>{@code
+     * var type = new TypeToken<List<String>>() {};
+     * builder.registerSerializer(type,
+     *         (hosts, declared, ctx) -> new YamlScalar(String.join(",", hosts)));
+     * }</pre>
+     *
      * @param <T> target value type
      * @param type complete target type
      * @param serializer thread-safe serializer
@@ -177,6 +229,11 @@ public final class GamlBuilder {
 
     /**
      * Registers an exact deserializer.
+     *
+     * <pre>{@code
+     * builder.registerDeserializer(Integer.class,
+     *         (node, type, ctx) -> node.asScalar().asInt());
+     * }</pre>
      *
      * @param <T> target value type
      * @param type target class
@@ -192,6 +249,12 @@ public final class GamlBuilder {
     /**
      * Registers an exact deserializer.
      *
+     * <pre>{@code
+     * var type = new TypeToken<List<String>>() {};
+     * builder.registerDeserializer(type,
+     *         (node, declared, ctx) -> List.of(node.asScalar().asString()));
+     * }</pre>
+     *
      * @param <T> target value type
      * @param type complete target type
      * @param deserializer thread-safe deserializer
@@ -206,6 +269,11 @@ public final class GamlBuilder {
     /**
      * Registers a converter for a class and its subtypes.
      *
+     * <pre>{@code
+     * YamlSerializer<Number> serializer = (value, type, ctx) -> new YamlScalar(value);
+     * builder.registerTypeHierarchyAdapter(Number.class, serializer);
+     * }</pre>
+     *
      * @param type    hierarchy root
      * @param adapter thread-safe adapter or directional converter
      * @return this builder
@@ -218,6 +286,11 @@ public final class GamlBuilder {
 
     /**
      * Appends a factory. The last applicable factory wins.
+     *
+     * <pre>{@code
+     * // factory can call gaml.getDelegateAdapter(this, type) during lookup.
+     * var custom = new GamlBuilder().registerTypeAdapterFactory(factory).create();
+     * }</pre>
      *
      * @param factory thread-safe adapter factory
      * @return this builder
@@ -240,6 +313,10 @@ public final class GamlBuilder {
 
     /**
      * Snapshots binding options and registrations.
+     *
+     * <pre>{@code
+     * var gaml = new GamlBuilder().failOnUnknownProperties().create();
+     * }</pre>
      *
      * @return a reusable independent binding configuration
      *

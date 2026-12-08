@@ -20,6 +20,10 @@ public record YamlPath(List<Object> segments) {
     /**
      * Copies and validates literal keys and nonnegative integer indices.
      *
+     * <pre>{@code
+     * var path = new YamlPath(List.of("servers", 0, "host"));
+     * }</pre>
+     *
      * @param segments ordered string keys and nonnegative integer indices
      *
      * @since 1.0.0
@@ -34,6 +38,10 @@ public record YamlPath(List<Object> segments) {
     /**
      * Creates a path from literal keys, including empty keys.
      *
+     * <pre>{@code
+     * var permission = YamlPath.of("permissions", "plugin.admin");
+     * }</pre>
+     *
      * @param keys literal mapping keys
      * @return the immutable path
      *
@@ -46,6 +54,10 @@ public record YamlPath(List<Object> segments) {
     /**
      * Appends one literal mapping key.
      *
+     * <pre>{@code
+     * var path = YamlPath.of("server").child("host");
+     * }</pre>
+     *
      * @param key literal mapping key
      * @return a new path
      *
@@ -57,6 +69,10 @@ public record YamlPath(List<Object> segments) {
 
     /**
      * Appends a nonnegative sequence index.
+     *
+     * <pre>{@code
+     * var path = YamlPath.of("servers").index(0);
+     * }</pre>
      *
      * @param index zero-based position
      * @return a new path
@@ -77,6 +93,10 @@ public record YamlPath(List<Object> segments) {
     /**
      * Checks structural prefix equality.
      *
+     * <pre>{@code
+     * assert YamlPath.parse("servers[0].host").startsWith(YamlPath.of("servers"));
+     * }</pre>
+     *
      * @param prefix prefix to compare
      * @return true when the prefix matches the leading segments
      *
@@ -89,6 +109,11 @@ public record YamlPath(List<Object> segments) {
 
     /**
      * Parses escaped keys and bracketed nonnegative indices. Empty text denotes the root.
+     *
+     * <pre>{@code
+     * var host = YamlPath.parse("servers[0].host");
+     * var permission = YamlPath.parse("permissions.plugin\\.admin");
+     * }</pre>
      *
      * @param text dot-and-bracket path syntax
      * @return the immutable path

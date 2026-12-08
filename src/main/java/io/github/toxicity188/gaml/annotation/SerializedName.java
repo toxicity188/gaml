@@ -18,6 +18,10 @@ import java.lang.annotation.*;
 @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.METHOD, ElementType.RECORD_COMPONENT})
 public @interface SerializedName {
     /**
+     * <pre>{@code
+     * record Listener(@SerializedName("listen-port") int port) {}
+     * }</pre>
+     *
      * @return primary serialized property name
      *
      * @since 1.0.0
@@ -25,6 +29,10 @@ public @interface SerializedName {
     String value();
 
     /**
+     * <pre>{@code
+     * record Listener(@SerializedName(value = "listen-port", alternate = {"port"}) int port) {}
+     * }</pre>
+     *
      * @return alternate names accepted during reading
      *
      * @since 1.0.0

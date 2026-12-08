@@ -37,6 +37,11 @@ public final class MigrationContext {
     /**
      * Returns the starting version of this edge.
      *
+     * <pre>{@code
+     * // Inside a registered migration callback:
+     * int previous = ctx.fromVersion();
+     * }</pre>
+     *
      * @return the starting version
      *
      * @since 1.0.0
@@ -47,6 +52,11 @@ public final class MigrationContext {
 
     /**
      * Returns the destination version of this edge.
+     *
+     * <pre>{@code
+     * // Inside a registered migration callback:
+     * int next = ctx.toVersion();
+     * }</pre>
      *
      * @return the destination version
      *
@@ -79,6 +89,10 @@ public final class MigrationContext {
     /**
      * Tests whether a path exists.
      *
+     * <pre>{@code
+     * if (ctx.contains("port")) ctx.move("port", "server.port");
+     * }</pre>
+     *
      * @param path path relative to the root
      * @return true for any present node, including explicit null
      *
@@ -90,6 +104,10 @@ public final class MigrationContext {
 
     /**
      * Reads a detached copy to isolate protected metadata.
+     *
+     * <pre>{@code
+     * YamlElement previous = ctx.get("port");
+     * }</pre>
      *
      * @param path path relative to the root
      * @return the independent subtree or null if missing
@@ -103,6 +121,10 @@ public final class MigrationContext {
 
     /**
      * Replaces a writable subtree with a deep copy.
+     *
+     * <pre>{@code
+     * ctx.set("server.port", new YamlScalar(8080));
+     * }</pre>
      *
      * @param path  path relative to the root
      * @param value replacement subtree
@@ -119,6 +141,10 @@ public final class MigrationContext {
     /**
      * Removes a writable subtree when present.
      *
+     * <pre>{@code
+     * ctx.remove("obsolete");
+     * }</pre>
+     *
      * @param path path relative to the root
      *
      * @since 1.0.0
@@ -131,6 +157,10 @@ public final class MigrationContext {
 
     /**
      * Transfers a subtree and key comments to an absent destination.
+     *
+     * <pre>{@code
+     * ctx.move("port", "server.port");
+     * }</pre>
      *
      * @param source      existing source path
      * @param destination absent destination path

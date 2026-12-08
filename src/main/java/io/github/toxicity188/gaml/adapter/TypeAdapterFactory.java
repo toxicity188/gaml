@@ -19,6 +19,11 @@ public interface TypeAdapterFactory {
     /**
      * Selects an adapter for the complete requested type.
      *
+     * <pre>{@code
+     * // Inside create, use the next adapter for supported types:
+     * return type.getRawType() == String.class ? gaml.getDelegateAdapter(this, type) : null;
+     * }</pre>
+     *
      * @param <T>  requested Java type
      * @param gaml owning binding configuration
      * @param type complete requested Java type

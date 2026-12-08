@@ -24,6 +24,10 @@ public record UpdateResult(OptionalInt previousVersion, OptionalInt currentVersi
     /**
      * Copies the change and warning lists.
      *
+     * <pre>{@code
+     * var unchanged = new UpdateResult(OptionalInt.empty(), OptionalInt.empty(), List.of(), List.of());
+     * }</pre>
+     *
      * @param previousVersion source version, absent for unversioned documents
      * @param currentVersion  target version, absent for unversioned documents
      * @param changes         value, presentation or ordering changes
@@ -37,6 +41,11 @@ public record UpdateResult(OptionalInt previousVersion, OptionalInt currentVersi
     }
 
     /**
+     * <pre>{@code
+     * UpdateResult result = config.update();
+     * if (result.changed()) config.save();
+     * }</pre>
+     *
      * @return true when a value, comment or key order changed
      *
      * @since 1.0.0

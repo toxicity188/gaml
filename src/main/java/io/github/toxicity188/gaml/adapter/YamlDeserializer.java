@@ -21,6 +21,10 @@ public interface YamlDeserializer<T> {
     /**
      * Binds an operation-owned YAML subtree.
      *
+     * <pre>{@code
+     * YamlDeserializer<Integer> deserializer = (node, type, ctx) -> node.asScalar().asInt();
+     * }</pre>
+     *
      * @param node    operation-owned source node
      * @param type    complete requested Java type
      * @param context current operation context

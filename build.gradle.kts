@@ -78,6 +78,7 @@ listOf(configurations.apiElements, configurations.runtimeElements).forEach { ele
 
 tasks.test {
     useJUnitPlatform()
+    inputs.file("README.md").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 tasks.withType<JavaCompile>().configureEach {

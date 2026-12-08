@@ -20,6 +20,10 @@ public final class YamlMapping extends YamlElement implements Iterable<Map.Entry
     /**
      * Creates a mapping with independent copies of the supplied nodes in order.
      *
+     * <pre>{@code
+     * var root = YamlMapping.of(Map.of("port", new YamlScalar(8080)));
+     * }</pre>
+     *
      * @param entries string keys and non-null nodes in iteration order
      * @return a new mutable mapping
      * @throws NullPointerException if any input is null
@@ -39,6 +43,10 @@ public final class YamlMapping extends YamlElement implements Iterable<Map.Entry
     /**
      * Provides read-only structural access in insertion order.
      *
+     * <pre>{@code
+     * root.entries().forEach((key, child) -> System.out.println(key));
+     * }</pre>
+     *
      * @return a live unmodifiable mapping with mutable children
      *
      * @since 1.0.0
@@ -49,6 +57,12 @@ public final class YamlMapping extends YamlElement implements Iterable<Map.Entry
 
     /**
      * Iterates live entries in encounter order. Removal through the iterator is unsupported.
+     *
+     * <pre>{@code
+     * for (var entry : root) {
+     *     System.out.println(entry.getKey());
+     * }
+     * }</pre>
      *
      * @return a structurally unmodifiable iterator
      *
@@ -61,6 +75,10 @@ public final class YamlMapping extends YamlElement implements Iterable<Map.Entry
     /**
      * Counts the immediate children.
      *
+     * <pre>{@code
+     * int count = root.size();
+     * }</pre>
+     *
      * @return the current child count
      *
      * @since 1.0.0
@@ -71,6 +89,10 @@ public final class YamlMapping extends YamlElement implements Iterable<Map.Entry
 
     /**
      * Tests membership in the current container.
+     *
+     * <pre>{@code
+     * boolean present = root.contains("port");
+     * }</pre>
      *
      * @param key literal mapping key
      * @return whether the requested element or key exists
@@ -84,6 +106,10 @@ public final class YamlMapping extends YamlElement implements Iterable<Map.Entry
     /**
      * Looks up a live child. Explicit YAML null is represented by YamlNull.
      *
+     * <pre>{@code
+     * YamlElement node = root.get("port");
+     * }</pre>
+     *
      * @param key literal mapping key
      * @return the child or null if absent
      *
@@ -95,6 +121,10 @@ public final class YamlMapping extends YamlElement implements Iterable<Map.Entry
 
     /**
      * Adopts a child and detaches the previous child. Cycles and shared parents fail.
+     *
+     * <pre>{@code
+     * root.put("port", new YamlScalar(8080));
+     * }</pre>
      *
      * @param key   literal mapping key
      * @param value child or comment snapshot to attach
@@ -116,6 +146,10 @@ public final class YamlMapping extends YamlElement implements Iterable<Map.Entry
     /**
      * Detaches a child and discards its key metadata.
      *
+     * <pre>{@code
+     * YamlElement previous = root.remove("port");
+     * }</pre>
+     *
      * @param key literal mapping key
      * @return the previous child or null if absent
      *
@@ -131,6 +165,10 @@ public final class YamlMapping extends YamlElement implements Iterable<Map.Entry
     /**
      * Accesses or replaces presentation metadata on the specified key.
      *
+     * <pre>{@code
+     * YamlComments comments = root.keyComments("port");
+     * }</pre>
+     *
      * @param key literal mapping key
      * @return the immutable key comment lines
      *
@@ -142,6 +180,10 @@ public final class YamlMapping extends YamlElement implements Iterable<Map.Entry
 
     /**
      * Accesses or replaces presentation metadata on the specified key.
+     *
+     * <pre>{@code
+     * root.keyComments("port", new YamlComments(List.of(" Server port"), List.of(), List.of()));
+     * }</pre>
      *
      * @param key   literal mapping key
      * @param value child or comment snapshot to attach
@@ -155,6 +197,11 @@ public final class YamlMapping extends YamlElement implements Iterable<Map.Entry
 
     /**
      * Copies this subtree and all presentation metadata.
+     *
+     * <pre>{@code
+     * var edited = root.deepCopy();
+     * edited.put("port", new YamlScalar(9090));
+     * }</pre>
      *
      * @return an independent mutable subtree
      *

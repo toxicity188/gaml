@@ -16,6 +16,10 @@ public class GamlException extends RuntimeException {
     /**
      * Creates an exception retaining the supplied diagnostic and any underlying cause.
      *
+     * <pre>{@code
+     * throw new GamlException("Invalid server setting");
+     * }</pre>
+     *
      * @param message bounded diagnostic message
      *
      * @since 1.0.0
@@ -26,6 +30,10 @@ public class GamlException extends RuntimeException {
 
     /**
      * Creates an exception retaining the supplied diagnostic and any underlying cause.
+     *
+     * <pre>{@code
+     * throw new GamlException("Invalid server setting", cause);
+     * }</pre>
      *
      * @param message bounded diagnostic message
      * @param cause   underlying failure

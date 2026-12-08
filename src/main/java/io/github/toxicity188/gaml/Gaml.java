@@ -34,6 +34,10 @@ public final class Gaml {
     /**
      * Creates a binding configuration with the same defaults as a new builder.
      *
+     * <pre>{@code
+     * var gaml = new Gaml();
+     * }</pre>
+     *
      * @since 1.0.0
      */
     public Gaml() {
@@ -51,6 +55,10 @@ public final class Gaml {
     /**
      * Copies settings and registrations into an independent builder.
      *
+     * <pre>{@code
+     * var strict = gaml.newBuilder().failOnUnknownProperties().create();
+     * }</pre>
+     *
      * @return the new builder
      *
      * @since 1.0.0
@@ -61,6 +69,10 @@ public final class Gaml {
 
     /**
      * Parses one YAML document. Caller-owned readers remain open.
+     *
+     * <pre>{@code
+     * var doc = gaml.parse("port: 8080");
+     * }</pre>
      *
      * @param yaml single-document YAML input
      * @return a new document with a mutable root
@@ -74,6 +86,10 @@ public final class Gaml {
 
     /**
      * Parses one YAML document. Caller-owned readers remain open.
+     *
+     * <pre>{@code
+     * var doc = gaml.parse(new StringReader("port: 8080"));
+     * }</pre>
      *
      * @param reader caller-owned character source
      * @return a new document with a mutable root
@@ -95,6 +111,10 @@ public final class Gaml {
     /**
      * Emits the document or subtree including supported comments.
      *
+     * <pre>{@code
+     * String yaml = gaml.emit(gaml.parse("# server\nport: 8080"));
+     * }</pre>
+     *
      * @param doc document to emit
      * @return the YAML text
      *
@@ -106,6 +126,10 @@ public final class Gaml {
 
     /**
      * Emits the document or subtree including supported comments.
+     *
+     * <pre>{@code
+     * String yaml = gaml.emit(new YamlScalar("ready"));
+     * }</pre>
      *
      * @param root live subtree to emit
      * @return the YAML text
@@ -119,6 +143,10 @@ public final class Gaml {
     /**
      * Writes YAML with the runtime type or the explicitly supplied type. Caller-owned writers remain open.
      *
+     * <pre>{@code
+     * String yaml = gaml.toYaml(List.of("east", "west"));
+     * }</pre>
+     *
      * @param value Java value, possibly null
      * @return the emitted YAML text
      * @throws YamlBindingException if binding fails
@@ -131,6 +159,11 @@ public final class Gaml {
 
     /**
      * Writes YAML with the runtime type or the explicitly supplied type. Caller-owned writers remain open.
+     *
+     * <pre>{@code
+     * Type type = TypeToken.getParameterized(List.class, String.class).getType();
+     * String yaml = gaml.toYaml(List.of("east"), type);
+     * }</pre>
      *
      * @param value Java value, possibly null
      * @param type  complete declared Java type
@@ -146,6 +179,11 @@ public final class Gaml {
     /**
      * Writes YAML with the runtime type or the explicitly supplied type. Caller-owned writers remain open.
      *
+     * <pre>{@code
+     * var type = new TypeToken<List<String>>() {};
+     * String yaml = gaml.toYaml(List.of("east"), type);
+     * }</pre>
+     *
      * @param value Java value, possibly null
      * @param type  complete declared Java type
      * @return the emitted YAML text
@@ -160,6 +198,11 @@ public final class Gaml {
     /**
      * Writes YAML with the runtime type or the explicitly supplied type. Caller-owned writers remain open.
      *
+     * <pre>{@code
+     * var writer = new StringWriter();
+     * gaml.toYaml(List.of("east"), writer);
+     * }</pre>
+     *
      * @param value  Java value, possibly null
      * @param writer caller-owned character destination
      * @throws IOException          if reading or writing fails
@@ -173,6 +216,12 @@ public final class Gaml {
 
     /**
      * Writes YAML with the runtime type or the explicitly supplied type. Caller-owned writers remain open.
+     *
+     * <pre>{@code
+     * var writer = new StringWriter();
+     * Type type = TypeToken.getParameterized(List.class, String.class).getType();
+     * gaml.toYaml(List.of("east"), type, writer);
+     * }</pre>
      *
      * @param value  Java value, possibly null
      * @param type   complete declared Java type
@@ -189,6 +238,12 @@ public final class Gaml {
     /**
      * Writes YAML with the runtime type or the explicitly supplied type. Caller-owned writers remain open.
      *
+     * <pre>{@code
+     * var writer = new StringWriter();
+     * var type = new TypeToken<List<String>>() {};
+     * gaml.toYaml(List.of("east"), type, writer);
+     * }</pre>
+     *
      * @param value  Java value, possibly null
      * @param type   complete declared Java type
      * @param writer caller-owned character destination
@@ -204,6 +259,10 @@ public final class Gaml {
     /**
      * Serializes a value directly to a detached mutable subtree.
      *
+     * <pre>{@code
+     * var tree = gaml.toYamlTree(Map.of("port", 8080)).asMapping();
+     * }</pre>
+     *
      * @param value Java value, possibly null
      * @return the new subtree, including an explicit node for null
      * @throws YamlBindingException if binding fails
@@ -216,6 +275,11 @@ public final class Gaml {
 
     /**
      * Serializes a value directly to a detached mutable subtree.
+     *
+     * <pre>{@code
+     * var type = new TypeToken<List<String>>() {};
+     * var tree = gaml.toYamlTree(List.of("east"), type).asSequence();
+     * }</pre>
      *
      * @param value Java value, possibly null
      * @param type  complete declared Java type
@@ -231,6 +295,11 @@ public final class Gaml {
     /**
      * Serializes a value directly to a detached mutable subtree.
      *
+     * <pre>{@code
+     * Type type = TypeToken.getParameterized(List.class, String.class).getType();
+     * var tree = gaml.toYamlTree(List.of("east"), type).asSequence();
+     * }</pre>
+     *
      * @param value Java value, possibly null
      * @param type  complete declared Java type
      * @return the new subtree, including an explicit node for null
@@ -244,6 +313,11 @@ public final class Gaml {
 
     /**
      * Binds a detached tree using the complete requested type. For a reflective Type the caller must match the inferred return type.
+     *
+     * <pre>{@code
+     * record Server(String host, int port) {}
+     * Server server = gaml.fromYaml("host: localhost\nport: 8080", Server.class);
+     * }</pre>
      *
      * @param <T>  bound Java type
      * @param yaml single-document YAML input
@@ -260,6 +334,11 @@ public final class Gaml {
     /**
      * Binds a detached tree using the complete requested type. For a reflective Type the caller must match the inferred return type.
      *
+     * <pre>{@code
+     * var type = new TypeToken<List<String>>() {};
+     * List<String> hosts = gaml.fromYaml("[east, west]", type);
+     * }</pre>
+     *
      * @param <T>  bound Java type
      * @param yaml single-document YAML input
      * @param type complete declared Java type
@@ -275,6 +354,11 @@ public final class Gaml {
     /**
      * Binds a detached tree using the complete requested type. For a reflective Type the caller must match the inferred return type.
      *
+     * <pre>{@code
+     * Type type = TypeToken.getParameterized(List.class, String.class).getType();
+     * List<String> hosts = gaml.fromYaml("[east, west]", type);
+     * }</pre>
+     *
      * @param <T>  bound Java type
      * @param yaml single-document YAML input
      * @param type complete declared Java type
@@ -289,6 +373,11 @@ public final class Gaml {
 
     /**
      * Binds a detached tree using the complete requested type. For a reflective Type the caller must match the inferred return type.
+     *
+     * <pre>{@code
+     * var reader = new StringReader("8080");
+     * Integer port = gaml.fromYaml(reader, Integer.class);
+     * }</pre>
      *
      * @param <T>  bound Java type
      * @param yaml single-document YAML input
@@ -306,6 +395,11 @@ public final class Gaml {
     /**
      * Binds a detached tree using the complete requested type. For a reflective Type the caller must match the inferred return type.
      *
+     * <pre>{@code
+     * var reader = new StringReader("[east, west]");
+     * List<String> hosts = gaml.fromYaml(reader, new TypeToken<List<String>>() {});
+     * }</pre>
+     *
      * @param <T>  bound Java type
      * @param yaml single-document YAML input
      * @param type complete declared Java type
@@ -321,6 +415,12 @@ public final class Gaml {
 
     /**
      * Binds a detached tree using the complete requested type. For a reflective Type the caller must match the inferred return type.
+     *
+     * <pre>{@code
+     * var reader = new StringReader("[east, west]");
+     * Type type = TypeToken.getParameterized(List.class, String.class).getType();
+     * List<String> hosts = gaml.fromYaml(reader, type);
+     * }</pre>
      *
      * @param <T>  bound Java type
      * @param yaml single-document YAML input
@@ -338,6 +438,10 @@ public final class Gaml {
     /**
      * Binds a detached tree using the complete requested type. For a reflective Type the caller must match the inferred return type.
      *
+     * <pre>{@code
+     * String host = gaml.fromYamlTree(new YamlScalar("localhost"), String.class);
+     * }</pre>
+     *
      * @param <T>  bound Java type
      * @param node source subtree, which remains unchanged
      * @param type complete declared Java type
@@ -352,6 +456,11 @@ public final class Gaml {
 
     /**
      * Binds a detached tree using the complete requested type. For a reflective Type the caller must match the inferred return type.
+     *
+     * <pre>{@code
+     * var node = YamlSequence.of(new YamlScalar("east"));
+     * List<String> hosts = gaml.fromYamlTree(node, new TypeToken<List<String>>() {});
+     * }</pre>
      *
      * @param <T>  bound Java type
      * @param node source subtree, which remains unchanged
@@ -368,6 +477,12 @@ public final class Gaml {
     /**
      * Binds a detached tree using the complete requested type. For a reflective Type the caller must match the inferred return type.
      *
+     * <pre>{@code
+     * var node = YamlSequence.of(new YamlScalar("east"));
+     * Type type = TypeToken.getParameterized(List.class, String.class).getType();
+     * List<String> hosts = gaml.fromYamlTree(node, type);
+     * }</pre>
+     *
      * @param <T>  bound Java type
      * @param node source subtree, which remains unchanged
      * @param type complete declared Java type
@@ -383,6 +498,10 @@ public final class Gaml {
     /**
      * Resolves an adapter by full type and caches successful resolution.
      *
+     * <pre>{@code
+     * TypeAdapter<String> adapter = gaml.getAdapter(String.class);
+     * }</pre>
+     *
      * @param <T>  bound Java type
      * @param type complete declared Java type
      * @return the shared adapter
@@ -396,6 +515,11 @@ public final class Gaml {
 
     /**
      * Resolves an adapter by full type and caches successful resolution.
+     *
+     * <pre>{@code
+     * var type = new TypeToken<List<String>>() {};
+     * TypeAdapter<List<String>> adapter = gaml.getAdapter(type);
+     * }</pre>
      *
      * @param <T>  requested Java type
      * @param type complete declared Java type
@@ -432,6 +556,11 @@ public final class Gaml {
 
     /**
      * Resolves the next applicable adapter after the specified registered factory.
+     *
+     * <pre>{@code
+     * // Inside a registered TypeAdapterFactory.create implementation:
+     * TypeAdapter<T> next = gaml.getDelegateAdapter(this, type);
+     * }</pre>
      *
      * @param <T>  bound Java type
      * @param skip registered factory to skip
@@ -624,6 +753,12 @@ public final class Gaml {
 
     /**
      * Creates a reflective adapter with language-specific defaults and nullability.
+     *
+     * <pre>{@code
+     * // Inside a factory that supplies constructor metadata for the requested type:
+     * return gaml.constructorAdapter(type, binding);
+     * }</pre>
+     *
      * @param <T> bound value type
      * @param type complete requested type
      * @param binding constructor metadata for that type

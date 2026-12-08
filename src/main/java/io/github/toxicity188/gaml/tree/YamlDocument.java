@@ -20,6 +20,10 @@ public record YamlDocument(YamlElement root) {
     /**
      * Retains the supplied live root.
      *
+     * <pre>{@code
+     * var doc = new YamlDocument(new YamlScalar("ready"));
+     * }</pre>
+     *
      * @param root live document root, including document header and footer metadata
      *
      * @since 1.0.0
@@ -29,6 +33,11 @@ public record YamlDocument(YamlElement root) {
     }
 
     /**
+     * <pre>{@code
+     * var editable = gaml.parse("port: 8080").deepCopy();
+     * editable.root().asMapping().put("port", new YamlScalar(9090));
+     * }</pre>
+     *
      * @return an independent document including its root and presentation metadata
      *
      * @since 1.0.0

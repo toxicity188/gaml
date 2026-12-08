@@ -17,6 +17,12 @@ public interface ConfigMigration {
     /**
      * Changes the detached working document within one migration edge.
      *
+     * <pre>{@code
+     * ConfigMigration renamePort = ctx -> {
+     *     if (ctx.contains("port")) ctx.move("port", "server.port");
+     * };
+     * }</pre>
+     *
      * @param context current operation context
      * @throws Exception if the migration cannot complete; its document changes are discarded
      *

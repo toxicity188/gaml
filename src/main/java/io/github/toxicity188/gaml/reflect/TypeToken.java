@@ -23,6 +23,10 @@ public class TypeToken<T> {
     /**
      * Captures the concrete type argument supplied by the subclass.
      *
+     * <pre>{@code
+     * var type = new TypeToken<List<String>>() {};
+     * }</pre>
+     *
      * @since 1.0.0
      */
     protected TypeToken() {
@@ -58,6 +62,10 @@ public class TypeToken<T> {
     /**
      * Creates a structural token for a concrete type.
      *
+     * <pre>{@code
+     * TypeToken<String> type = TypeToken.get(String.class);
+     * }</pre>
+     *
      * @param <T>  bound Java type
      * @param type concrete Java type
      * @return the type token
@@ -72,6 +80,11 @@ public class TypeToken<T> {
     /**
      * Creates a structural token for a concrete type.
      *
+     * <pre>{@code
+     * Type type = new TypeToken<List<String>>() {}.getType();
+     * TypeToken<?> token = TypeToken.get(type);
+     * }</pre>
+     *
      * @param type concrete Java type
      * @return the type token
      * @throws IllegalArgumentException if the type contains unresolved variables
@@ -84,6 +97,11 @@ public class TypeToken<T> {
 
     /**
      * Validates generic arity and bounds and builds a parameterized type. Non-static members requiring an owner are unsupported.
+     *
+     * <pre>{@code
+     * var type = TypeToken.getParameterized(List.class, String.class);
+     * assert type.equals(new TypeToken<List<String>>() {});
+     * }</pre>
      *
      * @param raw       generic raw class
      * @param arguments ordered type arguments
@@ -102,6 +120,10 @@ public class TypeToken<T> {
     /**
      * Returns the full type used for binding and cache identity.
      *
+     * <pre>{@code
+     * Type type = new TypeToken<List<String>>() {}.getType();
+     * }</pre>
+     *
      * @return the captured Java type
      *
      * @since 1.0.0
@@ -112,6 +134,10 @@ public class TypeToken<T> {
 
     /**
      * Erases the full type to its raw class.
+     *
+     * <pre>{@code
+     * assert new TypeToken<List<String>>() {}.getRawType() == List.class;
+     * }</pre>
      *
      * @return the raw class
      *
@@ -130,6 +156,10 @@ public class TypeToken<T> {
     }
 
     /**
+     * <pre>{@code
+     * String description = new TypeToken<List<String>>() {}.toString();
+     * }</pre>
+     *
      * @return the Java type name used in diagnostics
      *
      * @since 1.0.0

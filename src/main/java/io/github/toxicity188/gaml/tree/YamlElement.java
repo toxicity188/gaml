@@ -25,6 +25,10 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
     /**
      * Checks whether this node is a mapping.
      *
+     * <pre>{@code
+     * assert gaml.parse("port: 8080").root().isMapping();
+     * }</pre>
+     *
      * @return true if this node is a mapping
      *
      * @since 1.0.0
@@ -35,6 +39,10 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
 
     /**
      * Checks whether this node is a sequence.
+     *
+     * <pre>{@code
+     * assert gaml.parse("[east, west]").root().isSequence();
+     * }</pre>
      *
      * @return true if this node is a sequence
      *
@@ -47,6 +55,10 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
     /**
      * Checks whether this node is a scalar.
      *
+     * <pre>{@code
+     * assert gaml.parse("8080").root().isScalar();
+     * }</pre>
+     *
      * @return true if this node is a scalar
      *
      * @since 1.0.0
@@ -58,6 +70,10 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
     /**
      * Checks whether this node is a null.
      *
+     * <pre>{@code
+     * assert gaml.parse("null").root().isNull();
+     * }</pre>
+     *
      * @return true if this node is a null
      *
      * @since 1.0.0
@@ -68,6 +84,10 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
 
     /**
      * Returns this live mapping.
+     *
+     * <pre>{@code
+     * var root = gaml.parse("port: 8080").root().asMapping();
+     * }</pre>
      *
      * @return this node
      * @throws IllegalStateException if this node is not a mapping
@@ -82,6 +102,10 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
     /**
      * Returns this live sequence.
      *
+     * <pre>{@code
+     * var hosts = gaml.parse("[east, west]").root().asSequence();
+     * }</pre>
+     *
      * @return this node
      * @throws IllegalStateException if this node is not a sequence
      *
@@ -94,6 +118,10 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
 
     /**
      * Returns this live scalar.
+     *
+     * <pre>{@code
+     * int port = gaml.parse("8080").root().asScalar().asInt();
+     * }</pre>
      *
      * @return this node
      * @throws IllegalStateException if this node is not a scalar
@@ -108,6 +136,10 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
     /**
      * Reads or replaces the immutable comment snapshot associated with this node.
      *
+     * <pre>{@code
+     * YamlComments comments = node.comments();
+     * }</pre>
+     *
      * @return the current comment snapshot
      *
      * @since 1.0.0
@@ -118,6 +150,10 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
 
     /**
      * Reads or replaces the immutable comment snapshot associated with this node.
+     *
+     * <pre>{@code
+     * node.comments(new YamlComments(List.of(" Server port"), List.of(), List.of()));
+     * }</pre>
      *
      * @param value new metadata
      *
@@ -130,6 +166,10 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
     /**
      * Reads or replaces the presentation style name; an empty name uses the codec default.
      *
+     * <pre>{@code
+     * String style = node.style();
+     * }</pre>
+     *
      * @return the current style name
      *
      * @since 1.0.0
@@ -140,6 +180,10 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
 
     /**
      * Reads or replaces the presentation style name; an empty name uses the codec default.
+     *
+     * <pre>{@code
+     * node.style(gaml.parse("'ready'").root().style());
+     * }</pre>
      *
      * @param value new metadata
      *
@@ -152,6 +196,10 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
     /**
      * Returns the original one-based source line, or zero when unknown.
      *
+     * <pre>{@code
+     * int sourceLine = gaml.parse("8080").root().line();
+     * }</pre>
+     *
      * @return the source line
      *
      * @since 1.0.0
@@ -163,6 +211,10 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
     /**
      * Returns the original one-based source column, or zero when unknown.
      *
+     * <pre>{@code
+     * int sourceColumn = gaml.parse("port: 8080").root().asMapping().get("port").column();
+     * }</pre>
+     *
      * @return the source column
      *
      * @since 1.0.0
@@ -173,6 +225,10 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
 
     /**
      * Records the original source position. Zero denotes an unknown coordinate.
+     *
+     * <pre>{@code
+     * node.location(1, 1);
+     * }</pre>
      *
      * @param line   one-based source line or zero
      * @param column one-based source column or zero
@@ -204,6 +260,10 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
     }
 
     /**
+     * <pre>{@code
+     * YamlElement detached = node.deepCopy();
+     * }</pre>
+     *
      * @return an independent subtree including presentation metadata
      *
      * @since 1.0.0

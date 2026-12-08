@@ -21,6 +21,10 @@ public interface YamlSerializer<T> {
     /**
      * Writes a value using the selected Java type.
      *
+     * <pre>{@code
+     * YamlSerializer<Integer> serializer = (port, type, ctx) -> new YamlScalar("port-" + port);
+     * }</pre>
+     *
      * @param value   Java value to write
      * @param type    complete requested Java type
      * @param context current operation context

@@ -37,6 +37,11 @@ public enum NamingPolicy {
     /**
      * Applies this convention to a Java property name.
      *
+     * <pre>{@code
+     * String key = NamingPolicy.LOWER_CASE_WITH_DASHES.translate("listenPort");
+     * assert key.equals("listen-port");
+     * }</pre>
+     *
      * @param name Java property name
      * @return the serialized property name
      *

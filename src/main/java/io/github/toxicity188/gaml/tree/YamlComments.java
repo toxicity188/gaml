@@ -29,6 +29,11 @@ public record YamlComments(List<String> before, List<String> inline, List<String
     /**
      * Snapshots each list. Each item contains a single line or the newline marker.
      *
+     * <pre>{@code
+     * var comments = new YamlComments(List.of(" User port"), List.of(), List.of());
+     * root.keyComments("port", comments);
+     * }</pre>
+     *
      * @param before block comment lines before the node
      * @param inline inline comment lines
      * @param after  comment lines after the node

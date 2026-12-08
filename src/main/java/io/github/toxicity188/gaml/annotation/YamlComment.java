@@ -18,6 +18,10 @@ import java.lang.annotation.*;
 @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.METHOD, ElementType.RECORD_COMPONENT})
 public @interface YamlComment {
     /**
+     * <pre>{@code
+     * record Server(@YamlComment(" Server port") int port) {}
+     * }</pre>
+     *
      * @return block comment lines to emit before this property
      *
      * @since 1.0.0

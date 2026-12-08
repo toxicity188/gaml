@@ -38,6 +38,12 @@ public final class ConfigUpdater {
     /**
      * Updates an exclusively owned candidate. Discard it on failure.
      *
+     * <pre>{@code
+     * var candidate = user.deepCopy();
+     * var result = ConfigUpdater.reconcile(candidate, defaults, UpdatePolicy.DEFAULT,
+     *         null, new TreeMap<>());
+     * }</pre>
+     *
      * @param candidate  detached working document
      * @param defaults   read-only template
      * @param policy     reconciliation options

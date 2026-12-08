@@ -20,6 +20,10 @@ public interface SerializationContext {
     /**
      * Converts a child value within this operation, preserving the active cycle and path state.
      *
+     * <pre>{@code
+     * YamlElement host = context.serialize("localhost", String.class, "host");
+     * }</pre>
+     *
      * @param value Java value to write
      * @param type  complete requested Java type
      * @param child literal child key, or an empty string to keep the current path
@@ -31,6 +35,10 @@ public interface SerializationContext {
 
     /**
      * Converts a child value within this operation, preserving the active cycle and path state.
+     *
+     * <pre>{@code
+     * YamlElement host = context.serialize("localhost", String.class, "host", localAdapter);
+     * }</pre>
      *
      * @param value   Java value to write
      * @param type    complete requested Java type
@@ -45,6 +53,10 @@ public interface SerializationContext {
     /**
      * Converts a child value within this operation, preserving the active cycle and path state.
      *
+     * <pre>{@code
+     * YamlElement host = context.serialize("localhost", String.class);
+     * }</pre>
+     *
      * @param value Java value to write
      * @param type  complete requested Java type
      * @return the detached YAML node
@@ -57,6 +69,10 @@ public interface SerializationContext {
 
     /**
      * Returns the current diagnostic path.
+     *
+     * <pre>{@code
+     * String currentPath = context.path();
+     * }</pre>
      *
      * @return the path from the operation root
      *

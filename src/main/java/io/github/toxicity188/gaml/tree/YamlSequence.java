@@ -18,6 +18,10 @@ public final class YamlSequence extends YamlElement implements Iterable<YamlElem
     /**
      * Creates a sequence with independent copies of the supplied nodes in order.
      *
+     * <pre>{@code
+     * var sequence = YamlSequence.of(new YamlScalar("east"), new YamlScalar("west"));
+     * }</pre>
+     *
      * @param elements non-null nodes in sequence order
      * @return a new mutable sequence
      * @throws NullPointerException if any input is null
@@ -36,6 +40,10 @@ public final class YamlSequence extends YamlElement implements Iterable<YamlElem
     /**
      * Provides structurally unmodifiable access to the sequence.
      *
+     * <pre>{@code
+     * List<YamlElement> view = sequence.elements();
+     * }</pre>
+     *
      * @return a live ordered view with mutable children
      *
      * @since 1.0.0
@@ -46,6 +54,12 @@ public final class YamlSequence extends YamlElement implements Iterable<YamlElem
 
     /**
      * Iterates live entries in encounter order. Removal through the iterator is unsupported.
+     *
+     * <pre>{@code
+     * for (var child : sequence) {
+     *     System.out.println(child.asScalar().asString());
+     * }
+     * }</pre>
      *
      * @return a structurally unmodifiable iterator
      *
@@ -58,6 +72,10 @@ public final class YamlSequence extends YamlElement implements Iterable<YamlElem
     /**
      * Counts the immediate children.
      *
+     * <pre>{@code
+     * int count = sequence.size();
+     * }</pre>
+     *
      * @return the current child count
      *
      * @since 1.0.0
@@ -68,6 +86,10 @@ public final class YamlSequence extends YamlElement implements Iterable<YamlElem
 
     /**
      * Tests membership in the current container.
+     *
+     * <pre>{@code
+     * boolean stillPresent = sequence.contains(sequence.get(0));
+     * }</pre>
      *
      * @param value element being examined or attached
      * @return whether the requested element or key exists
@@ -80,6 +102,10 @@ public final class YamlSequence extends YamlElement implements Iterable<YamlElem
 
     /**
      * Looks up a live child at a zero-based index.
+     *
+     * <pre>{@code
+     * String first = sequence.get(0).asScalar().asString();
+     * }</pre>
      *
      * @param index zero-based position
      * @return the live child
@@ -94,6 +120,10 @@ public final class YamlSequence extends YamlElement implements Iterable<YamlElem
     /**
      * Appends and adopts a child.
      *
+     * <pre>{@code
+     * sequence.add(new YamlScalar("east"));
+     * }</pre>
+     *
      * @param value element being examined or attached
      * @throws IllegalArgumentException if the child already has a parent or creates a cycle
      *
@@ -106,6 +136,10 @@ public final class YamlSequence extends YamlElement implements Iterable<YamlElem
 
     /**
      * Replaces a child, returning ownership of the previous child.
+     *
+     * <pre>{@code
+     * sequence.set(0, new YamlScalar("west"));
+     * }</pre>
      *
      * @param index zero-based position
      * @param value element being examined or attached
@@ -127,6 +161,10 @@ public final class YamlSequence extends YamlElement implements Iterable<YamlElem
     /**
      * Detaches a child and shifts later indices down by one.
      *
+     * <pre>{@code
+     * YamlElement previous = sequence.remove(0);
+     * }</pre>
+     *
      * @param index zero-based position
      * @return the detached child
      *
@@ -140,6 +178,11 @@ public final class YamlSequence extends YamlElement implements Iterable<YamlElem
 
     /**
      * Copies this subtree and all presentation metadata.
+     *
+     * <pre>{@code
+     * var edited = sequence.deepCopy();
+     * edited.add(new YamlScalar("north"));
+     * }</pre>
      *
      * @return an independent mutable subtree
      *

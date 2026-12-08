@@ -18,6 +18,10 @@ import java.lang.annotation.*;
 @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.METHOD, ElementType.RECORD_COMPONENT})
 public @interface YamlAdapter {
     /**
+     * <pre>{@code
+     * record Entry(@YamlAdapter(Upper.class) String code, String label) {}
+     * }</pre>
+     *
      * @return property-local adapter class with an accessible no-argument constructor
      *
      * @since 1.0.0

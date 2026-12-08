@@ -13,6 +13,14 @@ package io.github.toxicity188.gaml.tree;
  * @since 1.0.0
  */
 public final class YamlNull extends YamlElement {
+    /**
+     * {@inheritDoc}
+     *
+     * <pre>{@code
+     * YamlNull detached = new YamlNull().deepCopy();
+     * }</pre>
+     */
+    @Override
     public YamlNull deepCopy() {
         return metadata(new YamlNull());
     }

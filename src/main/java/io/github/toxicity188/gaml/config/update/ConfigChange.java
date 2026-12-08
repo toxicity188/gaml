@@ -12,6 +12,12 @@ import io.github.toxicity188.gaml.config.YamlPath;
 /**
  * A change at path. For moves, path is the source and destination is the target.
  *
+ * <pre>{@code
+ * var move = new ConfigChange(ConfigChange.Type.MOVED,
+ *         YamlPath.of("port"), YamlPath.parse("server.port"));
+ * assert move.destination().equals(YamlPath.parse("server.port"));
+ * }</pre>
+ *
  * @param type        kind of change
  * @param path        affected path or move source
  * @param destination move destination, otherwise null
@@ -65,6 +71,10 @@ public record ConfigChange(Type type, YamlPath path, @org.jetbrains.annotations.
 
     /**
      * Records a change without a move destination.
+     *
+     * <pre>{@code
+     * var change = new ConfigChange(ConfigChange.Type.ADDED, YamlPath.of("port"));
+     * }</pre>
      *
      * @param type change kind
      * @param path affected path
