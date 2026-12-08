@@ -1,4 +1,13 @@
+/*
+ * This source file is part of gaml.
+ * Copyright (c) 2026 toxicity188
+ * Licensed under the MIT License.
+ * See LICENSE.md file for the full license text.
+ */
+
 package io.github.toxicity188.gaml.config.update;
+
+import org.jetbrains.annotations.Nullable;
 
 import io.github.toxicity188.gaml.config.YamlPath;
 import io.github.toxicity188.gaml.tree.*;
@@ -12,14 +21,16 @@ import static io.github.toxicity188.gaml.config.update.ConfigChange.Type.*;
 
 /**
  * Reconciles a detached user document and returns its change report.
+ *
+ * @since 1.0.0
  */
 public final class ConfigUpdater {
     private final UpdatePolicy policy;
-    private final YamlPath version;
+    private final @Nullable YamlPath version;
     private final List<ConfigChange> changes = new ArrayList<>();
     private final List<UpdateWarning> warnings = new ArrayList<>();
 
-    private ConfigUpdater(UpdatePolicy policy, YamlPath version) {
+    private ConfigUpdater(UpdatePolicy policy, @Nullable YamlPath version) {
         this.policy = policy;
         this.version = version;
     }
@@ -34,9 +45,11 @@ public final class ConfigUpdater {
      * @param migrations registered steps indexed by starting version
      * @return immutable reconciliation report
      * @throws ConfigUpdateException if validation, reconciliation or migration fails
+     *
+     * @since 1.0.0
      */
     public static UpdateResult reconcile(YamlMapping candidate, YamlMapping defaults, UpdatePolicy policy,
-                                         @org.jetbrains.annotations.Nullable YamlPath version, SortedMap<Integer, ConfigMigration> migrations) {
+                                         @Nullable YamlPath version, SortedMap<Integer, ConfigMigration> migrations) {
         var updater = new ConfigUpdater(policy, version);
         var previous = OptionalInt.empty();
         var current = OptionalInt.empty();
@@ -65,14 +78,14 @@ public final class ConfigUpdater {
         updater.mapping(candidate, defaults, root);
         updater.nodeComments(candidate, defaults, root);
         if (version != null) {
-            var updated = Paths.get(defaults, version).deepCopy();
+            var updated = Objects.requireNonNull(Paths.get(defaults, version)).deepCopy();
             var old = Paths.change(candidate, version, updated);
             if (old != null) updated.comments(updater.comments(old.comments(), updated.comments()));
             var parent = Paths.keyParent(candidate, version);
             if (parent != null) {
                 var parts = version.segments();
                 var key = (String) parts.get(parts.size() - 1);
-                var template = Paths.keyParent(defaults, version);
+                var template = Objects.requireNonNull(Paths.keyParent(defaults, version));
                 parent.keyComments(key, old == null ? template.keyComments(key) :
                         updater.comments(parent.keyComments(key), template.keyComments(key)));
                 updater.order(parent, template, new YamlPath(parts.subList(0, parts.size() - 1)));
@@ -82,7 +95,7 @@ public final class ConfigUpdater {
         return new UpdateResult(previous, current, updater.changes, updater.warnings);
     }
 
-    private static int version(YamlElement value) {
+    private static int version(@Nullable YamlElement value) {
         if (value instanceof YamlScalar s && s.value() instanceof BigInteger i && i.signum() >= 0 && i.bitLength() <= 31)
             return i.intValue();
         throw new ConfigUpdateException("Expected nonnegative integer version");
@@ -118,7 +131,7 @@ public final class ConfigUpdater {
                 if (policy.mismatch() == UpdatePolicy.Mismatch.REPLACE) replace(user, key, expected, p);
                 else warnings.add(new UpdateWarning(p, "Preserved value with different YAML kind"));
             } else if (actual instanceof YamlMapping m) mapping(m, (YamlMapping) expected, p);
-            nodeComments(user.get(key), expected, p);
+            nodeComments(Objects.requireNonNull(user.get(key)), expected, p);
             var comments = comments(user.keyComments(key), defaults.keyComments(key));
             if (!comments.equals(user.keyComments(key))) {
                 user.keyComments(key, comments);
@@ -143,7 +156,7 @@ public final class ConfigUpdater {
             if (!List.copyOf(order).equals(List.copyOf(user.entries().keySet()))) {
                 for (var key : order) {
                     var comments = user.keyComments(key);
-                    user.put(key, user.remove(key));
+                    user.put(key, Objects.requireNonNull(user.remove(key)));
                     user.keyComments(key, comments);
                 }
                 changes.add(new ConfigChange(REORDERED, path));

@@ -1,4 +1,14 @@
+/*
+ * This source file is part of gaml.
+ * Copyright (c) 2026 toxicity188
+ * Licensed under the MIT License.
+ * See LICENSE.md file for the full license text.
+ */
+
 package io.github.toxicity188.gaml.internal.bind;
+
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import io.github.toxicity188.gaml.NamingPolicy;
 import io.github.toxicity188.gaml.adapter.*;
@@ -13,10 +23,12 @@ import java.util.*;
 
 /**
  * Per-type reflection plan. Invocation state is local to each operation.
+ *
+ * @since 1.0.0
  */
 final class ObjectAdapter implements TypeAdapter<Object> {
-    private record Property(Field field, Method accessor, Type type, String name, List<String> aliases, int argument,
-                            boolean nullable, boolean nonnull, TypeAdapter<?> adapter, YamlComments comments) {
+    private record Property(Field field, @Nullable Method accessor, Type type, String name, List<String> aliases, int argument,
+                            boolean nullable, boolean nonnull, @Nullable TypeAdapter<?> adapter, YamlComments comments) {
     }
 
     private final List<Property> properties = new ArrayList<>();
@@ -43,7 +55,7 @@ final class ObjectAdapter implements TypeAdapter<Object> {
         if (raw.isRecord())
             for (var component : raw.getRecordComponents()) components.put(component.getName(), component);
         var methods = raw.isRecord() ? Map.<String, Method>of() : annotatedMethods(raw);
-        var wireNames = new HashMap<String, Field>(fields);
+        var wireNames = new HashMap<>(fields);
         for (var f : fields.values()) {
             var getter = annotatedGetter(methods, f);
             if (getter != null) accessors.put(f.getName(), getter);
@@ -115,7 +127,7 @@ final class ObjectAdapter implements TypeAdapter<Object> {
         return methods;
     }
 
-    private static Method annotatedGetter(Map<String, Method> methods, Field field) {
+    private static @Nullable Method annotatedGetter(Map<String, Method> methods, Field field) {
         if (methods.isEmpty()) return null;
         var name = field.getName();
         var suffix = Character.toUpperCase(name.charAt(0)) + name.substring(1);
@@ -148,13 +160,13 @@ final class ObjectAdapter implements TypeAdapter<Object> {
         }
     }
 
-    private static Field match(Parameter p, Map<String, Field> fields, Map<String, Field> wireNames) {
+    private static @Nullable Field match(Parameter p, Map<String, Field> fields, Map<String, Field> wireNames) {
         if (p.isNamePresent() && fields.containsKey(p.getName())) return fields.get(p.getName());
         var name = p.getAnnotation(SerializedName.class);
         return name == null ? null : wireNames.get(name.value());
     }
 
-    private static <A extends Annotation> A annotation(List<AnnotatedElement> elements, Class<A> type) {
+    private static <A extends Annotation> @Nullable A annotation(List<AnnotatedElement> elements, Class<A> type) {
         A result = null;
         for (var element : elements) {
             var a = element.getAnnotation(type);
@@ -188,7 +200,7 @@ final class ObjectAdapter implements TypeAdapter<Object> {
         return new YamlBindingException(message);
     }
 
-    public YamlElement write(Object value, SerializationContext c) {
+    public @NotNull YamlElement write(@Nullable Object value, @NotNull SerializationContext c) {
         var map = new YamlMapping();
         for (var p : properties) {
             try {
@@ -203,7 +215,7 @@ final class ObjectAdapter implements TypeAdapter<Object> {
         return map;
     }
 
-    public Object read(YamlElement node, DeserializationContext c) {
+    public Object read(@NotNull YamlElement node, @NotNull DeserializationContext c) {
         var map = (YamlMapping) node;
         var args = new Object[constructor.getParameterCount()];
         var values = new LinkedHashMap<Property, Object>();

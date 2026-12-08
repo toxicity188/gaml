@@ -1,4 +1,13 @@
+/*
+ * This source file is part of gaml.
+ * Copyright (c) 2026 toxicity188
+ * Licensed under the MIT License.
+ * See LICENSE.md file for the full license text.
+ */
+
 package io.github.toxicity188.gaml;
+
+import org.jetbrains.annotations.Nullable;
 
 import io.github.toxicity188.gaml.adapter.*;
 import io.github.toxicity188.gaml.reflect.TypeToken;
@@ -8,17 +17,21 @@ import java.util.*;
 
 /**
  * Mutable builder. Each create() snapshots options and registrations.
+ *
+ * @since 1.0.0
  */
 public final class GamlBuilder {
     boolean nulls, strictUnknown, coerce;
     NamingPolicy naming = NamingPolicy.IDENTITY;
     final List<Registration> registrations = new ArrayList<>();
 
-    record Registration(int priority, Type type, Object adapter) {
+    record Registration(int priority, @Nullable Type type, Object adapter) {
     }
 
     /**
      * Creates a builder with strict scalar conversions and identity property naming.
+     *
+     * @since 1.0.0
      */
     public GamlBuilder() {
     }
@@ -35,6 +48,8 @@ public final class GamlBuilder {
      * Includes null properties on object writes.
      *
      * @return this builder
+     *
+     * @since 1.0.0
      */
     public GamlBuilder serializeNulls() {
         nulls = true;
@@ -45,6 +60,8 @@ public final class GamlBuilder {
      * Rejects unrecognized input properties.
      *
      * @return this builder
+     *
+     * @since 1.0.0
      */
     public GamlBuilder failOnUnknownProperties() {
         strictUnknown = true;
@@ -55,6 +72,8 @@ public final class GamlBuilder {
      * Allows explicit scalar conversions during reading.
      *
      * @return this builder
+     *
+     * @since 1.0.0
      */
     public GamlBuilder coerceScalars() {
         coerce = true;
@@ -66,6 +85,8 @@ public final class GamlBuilder {
      *
      * @param value property naming policy
      * @return this builder
+     *
+     * @since 1.0.0
      */
     public GamlBuilder namingPolicy(NamingPolicy value) {
         naming = Objects.requireNonNull(value);
@@ -78,6 +99,8 @@ public final class GamlBuilder {
      * @param type    complete target type or hierarchy root
      * @param adapter thread-safe adapter or directional converter
      * @return this builder
+     *
+     * @since 1.0.0
      */
     public GamlBuilder registerTypeAdapter(Type type, Object adapter) {
         return register(0, type, adapter);
@@ -89,6 +112,8 @@ public final class GamlBuilder {
      * @param type    complete target type or hierarchy root
      * @param adapter thread-safe adapter or directional converter
      * @return this builder
+     *
+     * @since 1.0.0
      */
     public GamlBuilder registerTypeAdapter(TypeToken<?> type, Object adapter) {
         return registerTypeAdapter(type.getType(), adapter);
@@ -100,6 +125,8 @@ public final class GamlBuilder {
      * @param type    complete target type or hierarchy root
      * @param adapter thread-safe adapter or directional converter
      * @return this builder
+     *
+     * @since 1.0.0
      */
     public GamlBuilder registerTypeHierarchyAdapter(Class<?> type, Object adapter) {
         return register(1, type, adapter);
@@ -110,6 +137,8 @@ public final class GamlBuilder {
      *
      * @param factory thread-safe adapter factory
      * @return this builder
+     *
+     * @since 1.0.0
      */
     public GamlBuilder registerTypeAdapterFactory(TypeAdapterFactory factory) {
         Objects.requireNonNull(factory);
@@ -118,7 +147,7 @@ public final class GamlBuilder {
         return this;
     }
 
-    private GamlBuilder register(int priority, Type type, Object adapter) {
+    private GamlBuilder register(int priority, @Nullable Type type, Object adapter) {
         if (!(adapter instanceof TypeAdapter<?> || adapter instanceof YamlSerializer<?> || adapter instanceof YamlDeserializer<?>))
             throw new IllegalArgumentException("Expected adapter, serializer or deserializer");
         registrations.add(new Registration(priority, Objects.requireNonNull(type), adapter));
@@ -129,6 +158,8 @@ public final class GamlBuilder {
      * Snapshots binding options and registrations.
      *
      * @return a reusable independent binding configuration
+     *
+     * @since 1.0.0
      */
     public Gaml create() {
         return new Gaml(this);

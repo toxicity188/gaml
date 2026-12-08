@@ -1,3 +1,10 @@
+/*
+ * This source file is part of gaml.
+ * Copyright (c) 2026 toxicity188
+ * Licensed under the MIT License.
+ * See LICENSE.md file for the full license text.
+ */
+
 package io.github.toxicity188.gaml;
 
 import io.github.toxicity188.gaml.internal.yaml.YamlCodec;
@@ -19,7 +26,7 @@ class TreeTest {
         assertEquals(((YamlMapping) doc.root()).keyComments("key"), map.keyComments("key"));
         assertTrue(text.contains("# inline"));
         assertTrue(text.contains("# footer"));
-        assertEquals("001", ((YamlScalar) map.get("key")).value());
+        assertEquals("001", assertInstanceOf(YamlScalar.class, map.get("key")).value());
         assertInstanceOf(YamlNull.class, map.get("n"));
         assertNull(map.get("missing"));
     }
@@ -63,8 +70,8 @@ class TreeTest {
     void finiteNumbersStringsAndRepeatedAliasesRoundTrip() {
         var doc = YamlCodec.parse("a: &shared ['true', 'null', '001', 1.0000000000000000001]\nb: *shared\n");
         var map = (YamlMapping) YamlCodec.parse(YamlCodec.emit(doc)).root();
-        var first = (YamlSequence) map.get("a");
-        var second = (YamlSequence) map.get("b");
+        var first = assertInstanceOf(YamlSequence.class, map.get("a"));
+        var second = assertInstanceOf(YamlSequence.class, map.get("b"));
         assertNotSame(first, second);
         assertEquals("true", ((YamlScalar) first.get(0)).value());
         assertEquals("null", ((YamlScalar) first.get(1)).value());

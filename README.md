@@ -1,5 +1,7 @@
 # gaml
 
+See the [API usage guide](docs/README.md) for feature-by-feature examples, failure cases, and ownership contracts.
+
 gaml binds Java 17 values and manages configuration files on the same mutable, comment-aware YAML 1.2 tree. The single Gradle Java library uses SnakeYAML Engine for parsing and emission and GeAnTyRef for generic reflection.
 
 The runtime uses SnakeYAML Engine 3.2 and GeAnTyRef 2.0.1 as private dependencies. Public type signatures use Java and gaml types. JetBrains annotations 26.1.0 describe API nullability at compile time. Runtime property nullability for binding uses gaml's declaration annotations.
@@ -78,3 +80,21 @@ The default policy adds missing values, keeps user scalars, explicit nulls, sequ
 ## Build
 
 Run `./gradlew test check build javadoc` (Windows: `gradlew.bat`). Java compilation targets release 17. Dependencies are supplied by Gradle; the library JAR is not shaded.
+
+## Releases
+
+The Maven coordinates are `io.github.toxicity188.gaml:gaml`. Set
+`project_version` in `gradle.properties` and publish a GitHub Release with
+the same tag, for example `1.0.0`. The release workflow builds and tests the
+tag before publishing signed binary, sources, and Javadoc JARs to Maven
+Central and GitHub Packages.
+
+Configure `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY`
+(an ASCII-armored PGP private key), and `SIGNING_PASSWORD` as GitHub Actions
+secrets. The Maven Central account needs access to the
+`io.github.toxicity188.gaml` namespace or its verified parent namespace.
+GitHub Packages uses the workflow's `GITHUB_TOKEN`.
+
+## License
+
+gaml is licensed under the [MIT License](LICENSE.md).

@@ -1,3 +1,10 @@
+/*
+ * This source file is part of gaml.
+ * Copyright (c) 2026 toxicity188
+ * Licensed under the MIT License.
+ * See LICENSE.md file for the full license text.
+ */
+
 package io.github.toxicity188.gaml.adapter;
 
 import java.lang.reflect.Type;
@@ -6,6 +13,8 @@ import io.github.toxicity188.gaml.tree.YamlElement;
 
 /**
  * Operation-local recursive conversion. The caller must supply the expected type.
+ *
+ * @since 1.0.0
  */
 public interface DeserializationContext {
     /**
@@ -16,6 +25,8 @@ public interface DeserializationContext {
      * @param type  complete requested Java type
      * @param child child name for diagnostics
      * @return the bound value, possibly null
+     *
+     * @since 1.0.0
      */
     <T> @org.jetbrains.annotations.Nullable T deserialize(YamlElement node, Type type, String child);
 
@@ -28,6 +39,8 @@ public interface DeserializationContext {
      * @param child   child name for diagnostics
      * @param adapter property override, or null for normal lookup
      * @return the bound value, possibly null
+     *
+     * @since 1.0.0
      */
     <T> @org.jetbrains.annotations.Nullable T deserialize(YamlElement node, Type type, String child, @org.jetbrains.annotations.Nullable TypeAdapter<?> adapter);
 
@@ -38,6 +51,8 @@ public interface DeserializationContext {
      * @param node operation-owned source node
      * @param type complete requested Java type
      * @return the bound value, possibly null
+     *
+     * @since 1.0.0
      */
     default <T> @org.jetbrains.annotations.Nullable T deserialize(YamlElement node, Type type) {
         return deserialize(node, type, "");
@@ -47,6 +62,8 @@ public interface DeserializationContext {
      * Returns the current diagnostic path.
      *
      * @return the path from the operation root
+     *
+     * @since 1.0.0
      */
     String path();
 }

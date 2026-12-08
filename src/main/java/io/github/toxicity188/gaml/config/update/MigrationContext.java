@@ -1,3 +1,10 @@
+/*
+ * This source file is part of gaml.
+ * Copyright (c) 2026 toxicity188
+ * Licensed under the MIT License.
+ * See LICENSE.md file for the full license text.
+ */
+
 package io.github.toxicity188.gaml.config.update;
 
 import org.jetbrains.annotations.Nullable;
@@ -10,6 +17,8 @@ import java.util.*;
 
 /**
  * Edits one migration's candidate. Read values are detached to protect the version path.
+ *
+ * @since 1.0.0
  */
 public final class MigrationContext {
     private final YamlMapping root;
@@ -29,6 +38,8 @@ public final class MigrationContext {
      * Returns the starting version of this edge.
      *
      * @return the starting version
+     *
+     * @since 1.0.0
      */
     public int fromVersion() {
         return from;
@@ -38,6 +49,8 @@ public final class MigrationContext {
      * Returns the destination version of this edge.
      *
      * @return the destination version
+     *
+     * @since 1.0.0
      */
     public int toVersion() {
         return from + 1;
@@ -68,6 +81,8 @@ public final class MigrationContext {
      *
      * @param path path relative to the root
      * @return true for any present node, including explicit null
+     *
+     * @since 1.0.0
      */
     public boolean contains(String path) {
         return Paths.get(root, YamlPath.parse(path)) != null;
@@ -78,6 +93,8 @@ public final class MigrationContext {
      *
      * @param path path relative to the root
      * @return the independent subtree or null if missing
+     *
+     * @since 1.0.0
      */
     public @Nullable YamlElement get(String path) {
         var node = Paths.get(root, YamlPath.parse(path));
@@ -89,6 +106,8 @@ public final class MigrationContext {
      *
      * @param path  path relative to the root
      * @param value replacement subtree
+     *
+     * @since 1.0.0
      */
     public void set(String path, YamlElement value) {
         var p = YamlPath.parse(path);
@@ -101,6 +120,8 @@ public final class MigrationContext {
      * Removes a writable subtree when present.
      *
      * @param path path relative to the root
+     *
+     * @since 1.0.0
      */
     public void remove(String path) {
         var p = YamlPath.parse(path);
@@ -114,6 +135,8 @@ public final class MigrationContext {
      * @param source      existing source path
      * @param destination absent destination path
      * @throws ConfigUpdateException if paths conflict or affect the version
+     *
+     * @since 1.0.0
      */
     public void move(String source, String destination) {
         var a = YamlPath.parse(source);

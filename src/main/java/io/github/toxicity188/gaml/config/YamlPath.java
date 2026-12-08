@@ -1,3 +1,10 @@
+/*
+ * This source file is part of gaml.
+ * Copyright (c) 2026 toxicity188
+ * Licensed under the MIT License.
+ * See LICENSE.md file for the full license text.
+ */
+
 package io.github.toxicity188.gaml.config;
 
 import java.util.*;
@@ -6,12 +13,16 @@ import java.util.*;
  * Immutable path of literal String keys and nonnegative Integer indices. Empty text denotes the root.
  *
  * @param segments ordered string keys and nonnegative integer indices
+ *
+ * @since 1.0.0
  */
 public record YamlPath(List<Object> segments) {
     /**
      * Copies and validates literal keys and nonnegative integer indices.
      *
      * @param segments ordered string keys and nonnegative integer indices
+     *
+     * @since 1.0.0
      */
     public YamlPath {
         segments = List.copyOf(segments);
@@ -25,9 +36,11 @@ public record YamlPath(List<Object> segments) {
      *
      * @param keys literal mapping keys
      * @return the immutable path
+     *
+     * @since 1.0.0
      */
     public static YamlPath of(String... keys) {
-        return new YamlPath(List.of((Object[]) keys));
+        return new YamlPath(List.copyOf(Arrays.asList(keys)));
     }
 
     /**
@@ -35,6 +48,8 @@ public record YamlPath(List<Object> segments) {
      *
      * @param key literal mapping key
      * @return a new path
+     *
+     * @since 1.0.0
      */
     public YamlPath child(String key) {
         return append(key);
@@ -46,6 +61,8 @@ public record YamlPath(List<Object> segments) {
      * @param index zero-based position
      * @return a new path
      * @throws IllegalArgumentException if the index is negative
+     *
+     * @since 1.0.0
      */
     public YamlPath index(int index) {
         return append(index);
@@ -62,6 +79,8 @@ public record YamlPath(List<Object> segments) {
      *
      * @param prefix prefix to compare
      * @return true when the prefix matches the leading segments
+     *
+     * @since 1.0.0
      */
     public boolean startsWith(YamlPath prefix) {
         int size = prefix.segments.size();
@@ -74,6 +93,8 @@ public record YamlPath(List<Object> segments) {
      * @param text dot-and-bracket path syntax
      * @return the immutable path
      * @throws IllegalArgumentException if the syntax or index is invalid
+     *
+     * @since 1.0.0
      */
     public static YamlPath parse(String text) {
         var parts = new ArrayList<>();

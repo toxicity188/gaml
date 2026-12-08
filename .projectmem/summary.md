@@ -6,6 +6,9 @@ _Last updated: 2026-12-08_
 gaml binds Java 17 values and manages configuration files on the same mutable, comment-aware YAML 1.2 tree. The single Gradle Java library uses SnakeYAML Engine for parsing and emission and GeAnTyRef for generic reflection.
 
 ## Recent issues
+- [DONE] #0013 Publication audit found META-INF/LICENSE.md absent from Vanniktech's plainJavadocJar although the binary and sources JARs include it. [build.gradle.kts:44] (fixed)
+- [DONE] #0012 IDEA found missing nullable contracts for tree ownership, adapter dispatch and optional config state [src/main/java/io/github/toxicity188/gaml] (fixed)
+- [DONE] #0011 IntelliJ project inspection pass: first get_file_problems request timed out [gaml] (fixed)
 - [DONE] #0010 Ordinary Java getter annotations did not participate in property names or aliases. (fixed)
 - [DONE] #0009 Enum constants with class bodies selected a reflective adapter for their anonymous subclass. (fixed)
 - [DONE] #0008 A factory catching nested lookup failure could publish dependent adapters tied to abandoned placeholders. (fixed)
@@ -13,12 +16,11 @@ gaml binds Java 17 values and manages configuration files on the same mutable, c
 - [DONE] #0006 A serializer-only registration suppressed delegated deserializer's explicit null opt-in. (fixed)
 - [DONE] #0005 Typed serialization accepts values incompatible with declared scalar or collection element type. (fixed)
 - [DONE] #0004 Missing version insertion occurs after defaults-first ordering and loses the version entry comment. (fixed)
-- [DONE] #0003 SnakeYAML root scalar/collection comments fail emission or get overwritten on single-document composition. [TreeTest.java:39] (fixed)
-- [DONE] #0002 Generic-method TypeToken capture leaks GeAnTyRef UnresolvedTypeVariableException. [reflect/TypeToken.java] (fixed)
-- [DONE] #0001 TreeTest rejectsUnsupportedInputs exposes an accepted unsafe or unsupported YAML input. [src/test/java/io/github/toxicity188/gaml/TreeTest.java:38] (fixed)
+- ...and 3 older fixed issues not shown (`pjm search`, or `get_issue(issue_id)` via MCP)
 
 ## Decisions
-- No decisions logged yet.
+- Refactor: refactor: fix problem [src/main/java/io/github/toxicity188/gaml/Gaml.java]
+- Use java-mesh's Yumi Licenser 4.0.0 and Vanniktech Maven Publish 0.37.0 for MIT headers and signed release publication. Preserve io.github.toxicity188.gaml:gaml and gate publishing on stable GitHub Release tags matching project_version. [build.gradle.kts:1]
 
 ## Notes
 - No notes logged yet.
@@ -33,6 +35,17 @@ gaml binds Java 17 values and manages configuration files on the same mutable, c
 - `ContractTest.caughtNestedLookupFailureDiscardsItsDependentAdapters`
 - `BindingTest.enumConstantBodyUsesItsDeclaredName`
 - `BindingTest.ordinaryAccessorContributesSerializedNameAndAliases`
+- `9.9.3`
+- `src/main/java/io/github/toxicity188/gaml/Gaml.java`
+- `src/main/java/io/github/toxicity188/gaml/GamlBuilder.java`
+- `src/main/java/io/github/toxicity188/gaml/config/YamlConfig.java`
+- `src/main/java/io/github/toxicity188/gaml/config/YamlConfigBuilder.java`
+- `src/main/java/io/github/toxicity188/gaml/config/YamlPath.java`
+- `src/main/java/io/github/toxicity188/gaml/config/update/ConfigUpdater.java`
+- `src/main/java/io/github/toxicity188/gaml/internal/bind/Builtins.java`
+- `src/main/java/io/github/toxicity188/gaml/internal/bind/ObjectAdapter.java`
+- `src/main/java/io/github/toxicity188/gaml/internal/config/Paths.java`
+- `src/main/java/io/github/toxicity188/gaml/tree/YamlElement.java`
 
 ## Open questions
 - None logged yet.

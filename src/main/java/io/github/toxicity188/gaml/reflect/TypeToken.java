@@ -1,3 +1,10 @@
+/*
+ * This source file is part of gaml.
+ * Copyright (c) 2026 toxicity188
+ * Licensed under the MIT License.
+ * See LICENSE.md file for the full license text.
+ */
+
 package io.github.toxicity188.gaml.reflect;
 
 import io.leangen.geantyref.*;
@@ -7,12 +14,16 @@ import java.util.*;
 
 /**
  * Structural type key. Capture concrete arguments with an anonymous subclass.
+ *
+ * @since 1.0.0
  */
 public class TypeToken<T> {
     private final Type type;
 
     /**
      * Captures the concrete type argument supplied by the subclass.
+     *
+     * @since 1.0.0
      */
     protected TypeToken() {
         Type exact;
@@ -51,6 +62,8 @@ public class TypeToken<T> {
      * @param type concrete Java type
      * @return the type token
      * @throws IllegalArgumentException if the type contains unresolved variables
+     *
+     * @since 1.0.0
      */
     public static <T> TypeToken<T> get(Class<T> type) {
         return new TypeToken<>(type);
@@ -62,6 +75,8 @@ public class TypeToken<T> {
      * @param type concrete Java type
      * @return the type token
      * @throws IllegalArgumentException if the type contains unresolved variables
+     *
+     * @since 1.0.0
      */
     public static TypeToken<?> get(Type type) {
         return new TypeToken<>(type);
@@ -74,6 +89,8 @@ public class TypeToken<T> {
      * @param arguments ordered type arguments
      * @return the parameterized token
      * @throws IllegalArgumentException if the arguments or owner are invalid
+     *
+     * @since 1.0.0
      */
     public static TypeToken<?> getParameterized(Class<?> raw, Type... arguments) {
         if (raw.isMemberClass() && !Modifier.isStatic(raw.getModifiers()))
@@ -86,6 +103,8 @@ public class TypeToken<T> {
      * Returns the full type used for binding and cache identity.
      *
      * @return the captured Java type
+     *
+     * @since 1.0.0
      */
     public final Type getType() {
         return type;
@@ -95,6 +114,8 @@ public class TypeToken<T> {
      * Erases the full type to its raw class.
      *
      * @return the raw class
+     *
+     * @since 1.0.0
      */
     public final Class<?> getRawType() {
         return GenericTypeReflector.erase(type);
@@ -110,6 +131,8 @@ public class TypeToken<T> {
 
     /**
      * @return the Java type name used in diagnostics
+     *
+     * @since 1.0.0
      */
     public final String toString() {
         return type.getTypeName();

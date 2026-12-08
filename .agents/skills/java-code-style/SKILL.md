@@ -1,44 +1,60 @@
 ---
 name: java-code-style
-description: Java 구현과 공개 API를 작성하거나 검토할 때 사용한다. 생성자와 팩토리 선택, null 허용 여부와 데이터 소유권, Javadoc, JUnit 테스트, Gradle 의존성과 패키징, Conventional Commits를 다룬다.
+description: Use when writing or reviewing Java implementations and public APIs, including construction, nullability, ownership, Javadoc versions, JUnit tests, Gradle packaging and release CI, IntelliJ IDEA inspections, and Conventional Commits.
 ---
 
-# Java 코드 스타일
+# Java Code Style
 
-대상 저장소의 지침과 인접 코드를 먼저 확인한다. 언어 버전, 어노테이션 체계, 빌드 도구, 문서 언어는 저장소의 기존 규칙을 따른다.
+Read the target repository's instructions and nearby code first. Follow its Java version, annotation conventions, build tools, and documentation language.
 
-## Java 구현과 API
+## Java Implementation and API Design
 
-- 호출자가 실제로 보유한 입력과 호출 코드를 먼저 확인한다. 호출자가 정할 값과 구현 내부의 준비 작업을 구분한다. 기존 진입점과 이름을 우선하고, 구현 타입과 생성자는 필요한 범위만 공개한다.
-- 값 묶음에는 `record`를 검토한다. 상속을 지원할 이유가 없으면 `final`을 검토한다. 지역 변수의 우변만으로 타입이 분명하고 저장소에서 허용하면 `var`를 쓴다.
-- 필수 값이 적으면 생성자나 기존 팩토리를 쓴다. 생성 전략이나 입력 의미가 다르면 `load(Path)`와 `parse(String)`처럼 이름으로 구분한다. 같은 동작의 입력 표현이나 선택 인자만 다르면 필요한 오버로드를 추가하고 변환과 검증을 공유한다. 선택 인자의 조합을 호출부에서 읽기 어려우면 builder를 검토한다.
-- 가변 배열이나 컬렉션을 주고받을 때는 호출자와 구현 중 누가 변경할 수 있는지 정한다. 스냅샷을 약속하면 입력 원본이나 접근자의 반환값을 변경해도 스냅샷이 바뀌지 않게 한다. 원본의 변경을 반영하는 뷰라면 그 동작을 명시한다.
-- 외부 입력을 처리할 때는 입력 누락, 선택적 기본값의 부재, 잘못된 형식의 결과를 각각 정한다. 리팩터링 후 기존 호출부를 컴파일하고 반환값, 실패 조건, 데이터 소유권을 확인한다.
+- Inspect the inputs callers actually have and how they use the API. Distinguish caller choices from internal setup. Prefer existing entry points and naming conventions. Expose implementation types and constructors only where callers need them.
+- Consider a `record` for a group of values and `final` for a class that need not support inheritance. Use `var` when the initializer makes the type clear and the repository permits it.
+- Use a constructor or an existing factory when there are few required values. Name different construction strategies or input meanings explicitly, as in `load(Path)` and `parse(String)`. Add overloads for different representations or optional arguments to the same operation, sharing conversion and validation. Consider a builder when combinations of optional arguments are hard to read at call sites.
+- Define who can modify mutable arrays and collections passed into or returned from the API. If an API promises a snapshot, changes to the caller's input or to values returned by accessors must leave the snapshot intact. Document a live view's relationship to the underlying data.
+- Define the outcome for missing input, an absent optional default, and malformed input separately. After a refactor, compile existing callers and verify return values, failure conditions, and data ownership.
 
-## null 허용 여부와 어노테이션
+## Nullability and Annotations
 
-- 상위 타입, Javadoc, 구현을 함께 확인한다. 재정의 메서드는 상위 계약보다 입력 제약을 강화하거나 반환 보장을 약화할 수 없다.
-- JetBrains 어노테이션을 쓰는 경우 저장소 규칙에 맞춰 `@NotNull`과 `@Nullable`을 적용한다. 배열 참조와 원소의 계약을 구분한다. 배열 참조의 표기 예는 `byte @NotNull [] value`다. 비동기 작업 객체와 완료값도 구분한다. `@NotNull CompletionStage<@Nullable Void>`는 정상 완료값이 null일 수 있는 작업 객체를 항상 반환한다.
-- `@Contract`에는 구현이 보장하는 입력과 반환의 관계나 순수성만 표시한다. 비동기 호출도 부수 효과를 일으킬 수 있다. `@UnmodifiableView`는 호출자가 수정할 수 없고 원본 변경을 반영하는 뷰에 쓴다.
+- Check the supertype, Javadoc, and implementation together. An overriding method must accept every input allowed by the parent contract and uphold its return guarantees.
+- In repositories that use JetBrains annotations, apply `@NotNull` and `@Nullable` according to local conventions. Distinguish the array reference from its elements. For example, `byte @NotNull [] value` annotates the array reference. Distinguish an asynchronous operation from its completion value. `@NotNull CompletionStage<@Nullable Void>` always returns a stage whose successful result may be null.
+- Use `@Contract` only for input/output relations and purity the implementation guarantees. Asynchronous calls can have side effects. Use `@UnmodifiableView` for a view callers cannot modify and that reflects changes to the underlying data.
 
-## 공개 API의 Javadoc
+## Public API Javadoc
 
-- 첫 문장에 호출자가 관찰할 동작을 적는다. 시그니처에서 알 수 없는 입력 제약, 반환값 부재의 표현, 소유권, 가변성, 스레드 안전성을 문서화한다.
-- `@param`에는 입력 의미와 제약을 적는다. 타입 매개변수는 `@param <T>`로, record 구성 요소는 record 선언에 문서화한다. `@throws`에는 호출 중 던지는 예외 조건을 적고, 비동기 실패는 반환 작업의 완료 계약에 적는다.
-- 저장소에서 `@since`를 관리하면 새 API에 실제 도입 릴리스를 적고 기존 도입 버전을 보존한다. 대표 예제는 소비자의 공개 의존성만으로 컴파일할 수 있게 작성한다. Javadoc 생성 태스크가 있으면 실행해 변경한 API의 태그와 링크를 확인한다.
+- Describe caller-observable behavior in the first sentence. Document input constraints, how the API represents an absent result, ownership, mutability, and thread safety where the signature alone leaves them unclear.
+- Use `@param` to explain an input's meaning and constraints. Document type parameters with `@param <T>` and record components on the record declaration. Use `@throws` for exceptions thrown during the call. Describe asynchronous failures in the returned operation's completion contract.
+- When the repository tracks `@since`, use the release that introduced each API and preserve existing introduction versions. For a bulk audit, establish the baseline release and declaration scope before editing. In gaml's initial-release audit, the scope covered existing Javadoc blocks under `src/main/java` and the baseline was `1.0.0`. Add the tag only where absent, preserving existing text and tags. Explicitly document public declarations that need their own introduction version instead of relying on inherited text.
+- Compile representative examples using only dependencies available to consumers. After a bulk edit, scan the scoped blocks again for missing or duplicate `@since` tags and run the Javadoc task (`./gradlew javadoc` or `gradlew.bat javadoc` on Windows) to validate tags and links. Report a blocked Javadoc build separately from the source audit.
 
-## JUnit 테스트
+## JUnit Tests
 
-- 결함 수정은 수정 전 실패하는 최소 사례로 재현한다. 공개 진입점에서 관찰할 성공, 경계, 실패 조건 중 변경을 검증하는 사례를 고른다. 테스트 이름에 동작과 조건을 드러낸다.
-- JUnit Jupiter에서는 기대 동작이 같고 입력만 달라질 때 `@ParameterizedTest`를 검토한다. 예외 조건은 `assertThrows`로 해당 호출을 검증한다. 파일은 `@TempDir`로 격리하고 비동기 결과에는 제한 시간을 둔다. 완료 여부는 고정된 대기 시간 대신 관찰 가능한 신호로 확인한다.
-- 먼저 대상 모듈이나 테스트를 실행한다. 공개 계약이나 공통 설정을 바꿨다면 관련 소비 모듈까지 검증한다. 배포 환경에 의존하는 동작은 해당 환경에서 실제 배포 산출물로 확인한다.
+- Reproduce a defect with the smallest case that fails before the fix. Choose success, boundary, or failure cases that exercise the change through a public entry point. Name tests for the behavior and condition.
+- With JUnit Jupiter, consider `@ParameterizedTest` when inputs vary and expected behavior stays the same. Use `assertThrows` around the call that should fail. Isolate files with `@TempDir` and set time limits on asynchronous results. Observe a completion signal instead of sleeping for a fixed interval.
+- Run the affected module or test first. When changing a public contract or shared settings, verify affected consumer modules too. For behavior that depends on a deployment environment, verify the actual release artifact in that environment.
 
-## Gradle 의존성과 패키징
+## Gradle Dependencies and Packaging
 
-- Gradle 프로젝트에서는 Wrapper와 기존 버전 관리, 공통 빌드 설정을 재사용한다. Java Library의 `api`는 소비자 컴파일에 노출할 의존성에, `implementation`은 내부 구현 의존성에 쓴다. 런타임이 제공하고 소비자 컴파일에 노출할 필요가 없으면 `compileOnly`, 소비자 컴파일에도 필요하지만 런타임에는 제공할 필요가 없으면 `compileOnlyApi`를 검토한다.
-- 패키징을 수정하면 `jar tf`로 배포 JAR의 필요한 클래스와 메타데이터를 확인한다. 런타임 검증에는 배포에 사용하는 태스크가 만든 산출물을 사용한다. 런타임이 제공하는 클래스를 번들에 중복 포함하는지 확인한다.
+- Reuse the Gradle Wrapper, existing version management, and shared build settings. In a Java Library project, use `api` for dependencies exposed to consumer compilation and `implementation` for internal dependencies. Consider `compileOnly` when the runtime provides a dependency that consumers do not need for compilation. Consider `compileOnlyApi` when consumers need it at compile time and the runtime provides it.
+- After a packaging change, use `jar tf` to check that the distribution JAR contains the required classes and metadata. Use the artifact produced by the release task for runtime verification. Check for duplicate copies of runtime-provided classes in the bundle.
+
+### Publishing and GitHub Actions
+
+- Reuse the project's release setup, coordinates, and Java baseline. For gaml's java-mesh-style setup, the reference versions are Yumi Licenser `dev.yumi.gradle.licenser` `4.0.0` for MIT headers and Vanniktech Maven Publish `com.vanniktech.maven.publish` `0.37.0` for signed publication. Include `LICENSE.md` in the binary, sources, and Javadoc JARs. Check each archive, including any Javadoc JAR the publishing plugin supplies.
+- Run the Wrapper on pushes and pull requests using the project's supported JDK. In gaml, CI uses Temurin 17 and `bash gradlew build javadoc --stacktrace`. The build runs tests and checks the license headers. Give CI read access to repository contents.
+- Keep publication in the workflow for published GitHub Releases. Skip prereleases, check out the exact release tag, verify that it matches the stable `project_version` in `gradle.properties`, and run the build before publishing. In gaml, `publishAndReleaseToMavenCentral` targets Maven Central and `publishAllPublicationsToGitHubPackagesRepository` targets GitHub Packages.
+- Pass Central Portal token credentials through `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD`. Use a token authorized for the published namespace. Pass the ASCII-armored OpenPGP private key and passphrase through `SIGNING_KEY` and `SIGNING_PASSWORD`. Map the four secrets to Gradle project properties `mavenCentralUsername`, `mavenCentralPassword`, `signingInMemoryKey`, and `signingInMemoryKeyPassword`, respectively, using the `ORG_GRADLE_PROJECT_` environment variable prefix. For GitHub Packages, pass the workflow's `GITHUB_TOKEN` as `PACKAGES_API_TOKEN` in the gaml setup and grant the release workflow `packages: write`.
+- Use `publishToMavenLocal` to inspect publication contents, the POM, and signatures before release. Use a temporary key for local signing verification when appropriate. Report local verification, remote task dry runs, and actual uploads as distinct results. Publish remotely only when authorized.
+
+## IntelliJ IDEA Static Analysis
+
+- Import or sync the Gradle project in IntelliJ IDEA with the repository's JDK and resolve dependencies before interpreting findings. Run the built-in `Inspect Code` action with the project's inspection profile and a scope that covers the requested code. For a project-wide audit, include production and test Java sources and Gradle scripts. Exclude generated output.
+- Inspect each finding in context before applying a fix. For nullability warnings, trace callers, overrides, and actual null paths. Correct false guarantees at their source. In tests, assert that expected values are present before dereferencing them.
+- Account for library entry points that consumers call and tests that exercise reflection or intentional class shapes. Check whether cleanup suggestions depend on a newer Java release. For example, Java 17 code can shut down an `ExecutorService` in `finally` even if an inspection suggests try-with-resources.
+- Rerun the same inspection scope after changes. Report remaining findings with reasons, then run the relevant Gradle checks. For a project-wide cleanup, run `test check build`. If the Wrapper cannot download Gradle, use a matching cached distribution and dependencies when available. State which verification ran and which checks were blocked.
 
 ## Conventional Commits
 
-- Conventional Commits를 사용하는 저장소에서는 `git diff --cached`로 실제 커밋 범위를 확인한다. 제목은 `<type>(<scope>): <summary>` 형식을 따른다. 소문자 타입으로 변경 의도를 표현하고 영역을 구분할 때만 scope를 붙인다.
-- 짧은 명령형으로 핵심 변경을 적는다. 예를 들어 `fix(parser): preserve empty values`처럼 작성한다. 결함 수정에 회귀 테스트가 포함돼도 변경 의도는 `fix`다. 이유나 이전 절차가 필요하면 본문에 적는다. 호환성이 깨지면 `!`와 `BREAKING CHANGE:` 푸터로 영향과 이전 방법을 명시한다.
+- In repositories that use Conventional Commits, inspect the actual staged changes with `git diff --cached`. Use `<type>(<scope>): <summary>` with a lowercase type that reflects the intent. Add a scope when it identifies the affected area.
+- Write a short imperative summary, such as `fix(parser): preserve empty values`. Use `fix` for a defect fix that includes a regression test. Explain the reason or migration steps in the body when needed. For an incompatible change, use `!` and a `BREAKING CHANGE:` footer that describes the impact and how to migrate.

@@ -1,13 +1,24 @@
+/*
+ * This source file is part of gaml.
+ * Copyright (c) 2026 toxicity188
+ * Licensed under the MIT License.
+ * See LICENSE.md file for the full license text.
+ */
+
 package io.github.toxicity188.gaml.exception;
 
 /**
  * Reports a YamlBinding failure.
+ *
+ * @since 1.0.0
  */
 public class YamlBindingException extends GamlException {
     /**
      * Creates an exception retaining the supplied diagnostic and any underlying cause.
      *
      * @param message bounded diagnostic message
+     *
+     * @since 1.0.0
      */
     public YamlBindingException(String message) {
         super(message);
@@ -18,6 +29,8 @@ public class YamlBindingException extends GamlException {
      *
      * @param message bounded diagnostic message
      * @param cause   underlying failure
+     *
+     * @since 1.0.0
      */
     public YamlBindingException(String message, Throwable cause) {
         super(message, cause);

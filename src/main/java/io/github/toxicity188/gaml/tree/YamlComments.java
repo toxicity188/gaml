@@ -1,3 +1,10 @@
+/*
+ * This source file is part of gaml.
+ * Copyright (c) 2026 toxicity188
+ * Licensed under the MIT License.
+ * See LICENSE.md file for the full license text.
+ */
+
 package io.github.toxicity188.gaml.tree;
 
 import java.util.List;
@@ -8,10 +15,14 @@ import java.util.List;
  * @param before block comment lines before the node
  * @param inline inline comment lines
  * @param after  comment lines after the node
+ *
+ * @since 1.0.0
  */
 public record YamlComments(List<String> before, List<String> inline, List<String> after) {
     /**
      * Shared immutable empty comment snapshot.
+     *
+     * @since 1.0.0
      */
     public static final YamlComments EMPTY = new YamlComments(List.of(), List.of(), List.of());
 
@@ -21,6 +32,8 @@ public record YamlComments(List<String> before, List<String> inline, List<String
      * @param before block comment lines before the node
      * @param inline inline comment lines
      * @param after  comment lines after the node
+     *
+     * @since 1.0.0
      */
     public YamlComments {
         before = lines(before);

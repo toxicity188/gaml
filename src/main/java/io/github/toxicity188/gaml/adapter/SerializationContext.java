@@ -1,3 +1,10 @@
+/*
+ * This source file is part of gaml.
+ * Copyright (c) 2026 toxicity188
+ * Licensed under the MIT License.
+ * See LICENSE.md file for the full license text.
+ */
+
 package io.github.toxicity188.gaml.adapter;
 
 import java.lang.reflect.Type;
@@ -6,6 +13,8 @@ import io.github.toxicity188.gaml.tree.YamlElement;
 
 /**
  * Operation-local recursive conversion. Child names are diagnostic path segments.
+ *
+ * @since 1.0.0
  */
 public interface SerializationContext {
     /**
@@ -15,6 +24,8 @@ public interface SerializationContext {
      * @param type  complete requested Java type
      * @param child child name for diagnostics
      * @return the detached YAML node
+     *
+     * @since 1.0.0
      */
     YamlElement serialize(@org.jetbrains.annotations.Nullable Object value, Type type, String child);
 
@@ -26,6 +37,8 @@ public interface SerializationContext {
      * @param child   child name for diagnostics
      * @param adapter property override, or null for normal lookup
      * @return the detached YAML node
+     *
+     * @since 1.0.0
      */
     YamlElement serialize(@org.jetbrains.annotations.Nullable Object value, Type type, String child, @org.jetbrains.annotations.Nullable TypeAdapter<?> adapter);
 
@@ -35,6 +48,8 @@ public interface SerializationContext {
      * @param value Java value to write
      * @param type  complete requested Java type
      * @return the detached YAML node
+     *
+     * @since 1.0.0
      */
     default YamlElement serialize(@org.jetbrains.annotations.Nullable Object value, Type type) {
         return serialize(value, type, "");
@@ -44,6 +59,8 @@ public interface SerializationContext {
      * Returns the current diagnostic path.
      *
      * @return the path from the operation root
+     *
+     * @since 1.0.0
      */
     String path();
 }

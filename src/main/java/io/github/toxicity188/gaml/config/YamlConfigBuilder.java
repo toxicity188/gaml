@@ -1,4 +1,13 @@
+/*
+ * This source file is part of gaml.
+ * Copyright (c) 2026 toxicity188
+ * Licensed under the MIT License.
+ * See LICENSE.md file for the full license text.
+ */
+
 package io.github.toxicity188.gaml.config;
+
+import org.jetbrains.annotations.Nullable;
 
 import io.github.toxicity188.gaml.*;
 import io.github.toxicity188.gaml.config.update.*;
@@ -12,12 +21,14 @@ import java.util.*;
 
 /**
  * Builds independent config instances. Defaults streams are consumed immediately and remain caller-owned.
+ *
+ * @since 1.0.0
  */
 public final class YamlConfigBuilder {
     final Path path;
     Gaml gaml = new GamlBuilder().create();
-    YamlMapping defaults;
-    YamlPath version;
+    @Nullable YamlMapping defaults;
+    @Nullable YamlPath version;
     boolean update, save, backup, create;
     UpdatePolicy policy = UpdatePolicy.DEFAULT;
     final SortedMap<Integer, ConfigMigration> migrations = new TreeMap<>();
@@ -31,6 +42,8 @@ public final class YamlConfigBuilder {
      *
      * @param value the designated setting
      * @return this builder
+     *
+     * @since 1.0.0
      */
     public YamlConfigBuilder gaml(Gaml value) {
         gaml = Objects.requireNonNull(value);
@@ -43,8 +56,10 @@ public final class YamlConfigBuilder {
      * @param stream caller-owned UTF-8 stream; a missing resource fails
      * @return this builder
      * @throws IOException if reading or writing fails
+     *
+     * @since 1.0.0
      */
-    public YamlConfigBuilder defaults(InputStream stream) throws IOException {
+    public YamlConfigBuilder defaults(@Nullable InputStream stream) throws IOException {
         if (stream == null) throw new FileNotFoundException("Missing defaults resource");
         defaults = mapping(gaml.parse(new InputStreamReader(stream, StandardCharsets.UTF_8)));
         return this;
@@ -60,6 +75,8 @@ public final class YamlConfigBuilder {
      *
      * @param value the designated setting
      * @return this builder
+     *
+     * @since 1.0.0
      */
     public YamlConfigBuilder versionPath(String value) {
         return versionPath(YamlPath.parse(value));
@@ -70,6 +87,8 @@ public final class YamlConfigBuilder {
      *
      * @param value the designated setting
      * @return this builder
+     *
+     * @since 1.0.0
      */
     public YamlConfigBuilder versionPath(YamlPath value) {
         if (value.segments().isEmpty()) throw new IllegalArgumentException("Version path cannot be the root");
@@ -82,6 +101,8 @@ public final class YamlConfigBuilder {
      *
      * @param enabled whether to enable this behavior
      * @return this builder
+     *
+     * @since 1.0.0
      */
     public YamlConfigBuilder autoUpdate(boolean enabled) {
         update = enabled;
@@ -93,6 +114,8 @@ public final class YamlConfigBuilder {
      *
      * @param enabled whether to enable this behavior
      * @return this builder
+     *
+     * @since 1.0.0
      */
     public YamlConfigBuilder autoSave(boolean enabled) {
         save = enabled;
@@ -104,6 +127,8 @@ public final class YamlConfigBuilder {
      *
      * @param enabled whether to enable this behavior
      * @return this builder
+     *
+     * @since 1.0.0
      */
     public YamlConfigBuilder backup(boolean enabled) {
         backup = enabled;
@@ -115,6 +140,8 @@ public final class YamlConfigBuilder {
      *
      * @param enabled whether to enable this behavior
      * @return this builder
+     *
+     * @since 1.0.0
      */
     public YamlConfigBuilder createIfMissing(boolean enabled) {
         create = enabled;
@@ -126,6 +153,8 @@ public final class YamlConfigBuilder {
      *
      * @param value the designated setting
      * @return this builder
+     *
+     * @since 1.0.0
      */
     public YamlConfigBuilder updatePolicy(UpdatePolicy value) {
         policy = Objects.requireNonNull(value);
@@ -139,6 +168,8 @@ public final class YamlConfigBuilder {
      * @param to       starting version plus one
      * @param callback migration operating on a detached document
      * @return this builder
+     *
+     * @since 1.0.0
      */
     public YamlConfigBuilder migration(int from, int to, ConfigMigration callback) {
         if (from < 0 || to < 0 || to - from != 1 || migrations.putIfAbsent(from, Objects.requireNonNull(callback)) != null)
@@ -151,6 +182,8 @@ public final class YamlConfigBuilder {
      *
      * @return the new mutable config
      * @throws IOException if reading or writing fails
+     *
+     * @since 1.0.0
      */
     public YamlConfig build() throws IOException {
         return new YamlConfig(this);

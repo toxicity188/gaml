@@ -1,4 +1,14 @@
+/*
+ * This source file is part of gaml.
+ * Copyright (c) 2026 toxicity188
+ * Licensed under the MIT License.
+ * See LICENSE.md file for the full license text.
+ */
+
 package io.github.toxicity188.gaml.internal.bind;
+
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import io.github.toxicity188.gaml.*;
 import io.github.toxicity188.gaml.adapter.*;
@@ -12,6 +22,8 @@ import java.util.*;
 
 /**
  * Built-in adapters resolve child types against exact declared supertypes.
+ *
+ * @since 1.0.0
  */
 public final class Builtins {
     private Builtins() {
@@ -22,16 +34,16 @@ public final class Builtins {
     }
 
     private interface Reader {
-        Object read(YamlElement node, DeserializationContext context);
+        @Nullable Object read(YamlElement node, DeserializationContext context);
     }
 
     private static TypeAdapter<Object> adapter(Writer w, Reader r) {
         return new TypeAdapter<>() {
-            public YamlElement write(Object v, SerializationContext c) {
-                return w.write(v, c);
+            public @NotNull YamlElement write(@Nullable Object v, @NotNull SerializationContext c) {
+                return w.write(Objects.requireNonNull(v), c);
             }
 
-            public Object read(YamlElement n, DeserializationContext c) {
+            public @Nullable Object read(@NotNull YamlElement n, @NotNull DeserializationContext c) {
                 return r.read(n, c);
             }
         };
@@ -51,11 +63,11 @@ public final class Builtins {
                 return true;
             }
 
-            public YamlElement write(YamlElement v, SerializationContext c) {
+            public @NotNull YamlElement write(@Nullable YamlElement v, @NotNull SerializationContext c) {
                 return v == null ? new YamlNull() : ((YamlElement) raw.cast(v)).deepCopy();
             }
 
-            public YamlElement read(YamlElement n, DeserializationContext c) {
+            public YamlElement read(@NotNull YamlElement n, @NotNull DeserializationContext c) {
                 return ((YamlElement) raw.cast(n)).deepCopy();
             }
         };

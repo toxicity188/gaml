@@ -1,9 +1,18 @@
+/*
+ * This source file is part of gaml.
+ * Copyright (c) 2026 toxicity188
+ * Licensed under the MIT License.
+ * See LICENSE.md file for the full license text.
+ */
+
 package io.github.toxicity188.gaml.tree;
 
 import java.util.*;
 
 /**
  * Ordered sequence with live children and a structurally unmodifiable live list view.
+ *
+ * @since 1.0.0
  */
 public final class YamlSequence extends YamlElement implements Iterable<YamlElement> {
     private final List<YamlElement> values = new ArrayList<>();
@@ -13,6 +22,8 @@ public final class YamlSequence extends YamlElement implements Iterable<YamlElem
      * Provides structurally unmodifiable access to the sequence.
      *
      * @return a live ordered view with mutable children
+     *
+     * @since 1.0.0
      */
     public List<YamlElement> elements() {
         return view;
@@ -22,6 +33,8 @@ public final class YamlSequence extends YamlElement implements Iterable<YamlElem
      * Iterates live entries in encounter order. Removal through the iterator is unsupported.
      *
      * @return a structurally unmodifiable iterator
+     *
+     * @since 1.0.0
      */
     public Iterator<YamlElement> iterator() {
         return view.iterator();
@@ -31,6 +44,8 @@ public final class YamlSequence extends YamlElement implements Iterable<YamlElem
      * Counts the immediate children.
      *
      * @return the current child count
+     *
+     * @since 1.0.0
      */
     public int size() {
         return values.size();
@@ -41,6 +56,8 @@ public final class YamlSequence extends YamlElement implements Iterable<YamlElem
      *
      * @param value element being examined or attached
      * @return whether the requested element or key exists
+     *
+     * @since 1.0.0
      */
     public boolean contains(YamlElement value) {
         return values.contains(value);
@@ -52,6 +69,8 @@ public final class YamlSequence extends YamlElement implements Iterable<YamlElem
      * @param index zero-based position
      * @return the live child
      * @throws IndexOutOfBoundsException if the index is outside the sequence
+     *
+     * @since 1.0.0
      */
     public YamlElement get(int index) {
         return values.get(index);
@@ -62,6 +81,8 @@ public final class YamlSequence extends YamlElement implements Iterable<YamlElem
      *
      * @param value element being examined or attached
      * @throws IllegalArgumentException if the child already has a parent or creates a cycle
+     *
+     * @since 1.0.0
      */
     public void add(YamlElement value) {
         attach(value);
@@ -75,6 +96,8 @@ public final class YamlSequence extends YamlElement implements Iterable<YamlElem
      * @param value element being examined or attached
      * @return the previous child
      * @throws IllegalArgumentException if the new child already has a parent or creates a cycle
+     *
+     * @since 1.0.0
      */
     public YamlElement set(int index, YamlElement value) {
         var old = get(index);
@@ -91,6 +114,8 @@ public final class YamlSequence extends YamlElement implements Iterable<YamlElem
      *
      * @param index zero-based position
      * @return the detached child
+     *
+     * @since 1.0.0
      */
     public YamlElement remove(int index) {
         var old = values.remove(index);
@@ -102,6 +127,8 @@ public final class YamlSequence extends YamlElement implements Iterable<YamlElem
      * Copies this subtree and all presentation metadata.
      *
      * @return an independent mutable subtree
+     *
+     * @since 1.0.0
      */
     public YamlSequence deepCopy() {
         var copy = metadata(new YamlSequence());

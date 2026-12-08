@@ -1,4 +1,13 @@
+/*
+ * This source file is part of gaml.
+ * Copyright (c) 2026 toxicity188
+ * Licensed under the MIT License.
+ * See LICENSE.md file for the full license text.
+ */
+
 package io.github.toxicity188.gaml.internal.config;
+
+import org.jetbrains.annotations.Nullable;
 
 import io.github.toxicity188.gaml.config.YamlPath;
 import io.github.toxicity188.gaml.exception.ConfigUpdateException;
@@ -10,13 +19,13 @@ public final class Paths {
     private Paths() {
     }
 
-    private static YamlElement next(YamlElement node, Object segment, YamlPath path) {
+    private static @Nullable YamlElement next(YamlElement node, Object segment, YamlPath path) {
         if (node instanceof YamlMapping m && segment instanceof String s) return m.get(s);
         if (node instanceof YamlSequence list && segment instanceof Integer i) return list.get(i);
         throw new ConfigUpdateException("Incompatible path " + path);
     }
 
-    public static YamlElement get(YamlMapping root, YamlPath path) {
+    public static @Nullable YamlElement get(YamlMapping root, YamlPath path) {
         YamlElement node = root;
         for (var part : path.segments()) {
             if (node == null) return null;
@@ -25,7 +34,7 @@ public final class Paths {
         return node;
     }
 
-    public static YamlElement change(YamlMapping root, YamlPath path, YamlElement value) {
+    public static @Nullable YamlElement change(YamlMapping root, YamlPath path, @Nullable YamlElement value) {
         var parts = path.segments();
         if (parts.isEmpty()) throw new ConfigUpdateException("Cannot change root through path");
         YamlElement parent = root;
@@ -49,7 +58,7 @@ public final class Paths {
         throw new ConfigUpdateException("Incompatible path " + path);
     }
 
-    public static YamlMapping keyParent(YamlMapping root, YamlPath path) {
+    public static @Nullable YamlMapping keyParent(YamlMapping root, YamlPath path) {
         var parts = path.segments();
         if (parts.isEmpty() || !(parts.get(parts.size() - 1) instanceof String)) return null;
         return (YamlMapping) get(root, new YamlPath(parts.subList(0, parts.size() - 1)));

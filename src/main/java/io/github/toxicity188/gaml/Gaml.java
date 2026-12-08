@@ -1,3 +1,10 @@
+/*
+ * This source file is part of gaml.
+ * Copyright (c) 2026 toxicity188
+ * Licensed under the MIT License.
+ * See LICENSE.md file for the full license text.
+ */
+
 package io.github.toxicity188.gaml;
 
 import org.jetbrains.annotations.Nullable;
@@ -14,6 +21,8 @@ import java.util.*;
 
 /**
  * Reusable immutable binding configuration. Thread safety requires thread-safe registered adapters.
+ *
+ * @since 1.0.0
  */
 public final class Gaml {
     private final GamlBuilder settings;
@@ -33,6 +42,8 @@ public final class Gaml {
      * Copies settings and registrations into an independent builder.
      *
      * @return the new builder
+     *
+     * @since 1.0.0
      */
     public GamlBuilder newBuilder() {
         return new GamlBuilder(settings);
@@ -44,6 +55,8 @@ public final class Gaml {
      * @param yaml single-document YAML input
      * @return a new document with a mutable root
      * @throws YamlParseException if input violates the supported YAML subset or limits
+     *
+     * @since 1.0.0
      */
     public YamlDocument parse(String yaml) {
         return YamlCodec.parse(yaml);
@@ -56,6 +69,8 @@ public final class Gaml {
      * @return a new document with a mutable root
      * @throws IOException        if reading or writing fails
      * @throws YamlParseException if input violates the supported YAML subset or limits
+     *
+     * @since 1.0.0
      */
     public YamlDocument parse(Reader reader) throws IOException {
         var text = new StringBuilder();
@@ -72,6 +87,8 @@ public final class Gaml {
      *
      * @param doc document to emit
      * @return the YAML text
+     *
+     * @since 1.0.0
      */
     public String emit(YamlDocument doc) {
         return YamlCodec.emit(doc);
@@ -82,6 +99,8 @@ public final class Gaml {
      *
      * @param root live subtree to emit
      * @return the YAML text
+     *
+     * @since 1.0.0
      */
     public String emit(YamlElement root) {
         return emit(new YamlDocument(root));
@@ -93,6 +112,8 @@ public final class Gaml {
      * @param value Java value, possibly null
      * @return the emitted YAML text
      * @throws YamlBindingException if binding fails
+     *
+     * @since 1.0.0
      */
     public String toYaml(@Nullable Object value) {
         return emit(toYamlTree(value));
@@ -105,6 +126,8 @@ public final class Gaml {
      * @param type  complete declared Java type
      * @return the emitted YAML text
      * @throws YamlBindingException if binding fails
+     *
+     * @since 1.0.0
      */
     public String toYaml(@Nullable Object value, Type type) {
         return emit(toYamlTree(value, type));
@@ -117,6 +140,8 @@ public final class Gaml {
      * @param type  complete declared Java type
      * @return the emitted YAML text
      * @throws YamlBindingException if binding fails
+     *
+     * @since 1.0.0
      */
     public String toYaml(@Nullable Object value, TypeToken<?> type) {
         return toYaml(value, type.getType());
@@ -129,6 +154,8 @@ public final class Gaml {
      * @param writer caller-owned character destination
      * @throws IOException          if reading or writing fails
      * @throws YamlBindingException if binding fails
+     *
+     * @since 1.0.0
      */
     public void toYaml(@Nullable Object value, Writer writer) throws IOException {
         writer.write(toYaml(value));
@@ -142,6 +169,8 @@ public final class Gaml {
      * @param writer caller-owned character destination
      * @throws IOException          if reading or writing fails
      * @throws YamlBindingException if binding fails
+     *
+     * @since 1.0.0
      */
     public void toYaml(@Nullable Object value, Type type, Writer writer) throws IOException {
         writer.write(toYaml(value, type));
@@ -155,6 +184,8 @@ public final class Gaml {
      * @param writer caller-owned character destination
      * @throws IOException          if reading or writing fails
      * @throws YamlBindingException if binding fails
+     *
+     * @since 1.0.0
      */
     public void toYaml(@Nullable Object value, TypeToken<?> type, Writer writer) throws IOException {
         toYaml(value, type.getType(), writer);
@@ -166,6 +197,8 @@ public final class Gaml {
      * @param value Java value, possibly null
      * @return the new subtree, including an explicit node for null
      * @throws YamlBindingException if binding fails
+     *
+     * @since 1.0.0
      */
     public YamlElement toYamlTree(@Nullable Object value) {
         return toYamlTree(value, value == null ? Object.class : value.getClass());
@@ -178,6 +211,8 @@ public final class Gaml {
      * @param type  complete declared Java type
      * @return the new subtree, including an explicit node for null
      * @throws YamlBindingException if binding fails
+     *
+     * @since 1.0.0
      */
     public YamlElement toYamlTree(@Nullable Object value, TypeToken<?> type) {
         return toYamlTree(value, type.getType());
@@ -190,6 +225,8 @@ public final class Gaml {
      * @param type  complete declared Java type
      * @return the new subtree, including an explicit node for null
      * @throws YamlBindingException if binding fails
+     *
+     * @since 1.0.0
      */
     public YamlElement toYamlTree(@Nullable Object value, Type type) {
         return new Operation("$", new IdentityHashMap<>()).serialize(value, type, "");
@@ -203,6 +240,8 @@ public final class Gaml {
      * @param type complete declared Java type
      * @return the detached Java value, possibly null for a nullable type
      * @throws YamlBindingException if the node cannot be bound
+     *
+     * @since 1.0.0
      */
     public <T> @Nullable T fromYaml(String yaml, Class<T> type) {
         return fromYamlTree(parse(yaml).root(), type);
@@ -216,6 +255,8 @@ public final class Gaml {
      * @param type complete declared Java type
      * @return the detached Java value, possibly null for a nullable type
      * @throws YamlBindingException if the node cannot be bound
+     *
+     * @since 1.0.0
      */
     public <T> @Nullable T fromYaml(String yaml, TypeToken<T> type) {
         return fromYamlTree(parse(yaml).root(), type);
@@ -229,6 +270,8 @@ public final class Gaml {
      * @param type complete declared Java type
      * @return the detached Java value, possibly null for a nullable type
      * @throws YamlBindingException if the node cannot be bound
+     *
+     * @since 1.0.0
      */
     public <T> @Nullable T fromYaml(String yaml, Type type) {
         return fromYamlTree(parse(yaml).root(), type);
@@ -243,6 +286,8 @@ public final class Gaml {
      * @return the detached Java value, possibly null for a nullable type
      * @throws IOException          if reading or writing fails
      * @throws YamlBindingException if the node cannot be bound
+     *
+     * @since 1.0.0
      */
     public <T> @Nullable T fromYaml(Reader yaml, Class<T> type) throws IOException {
         return fromYamlTree(parse(yaml).root(), type);
@@ -257,6 +302,8 @@ public final class Gaml {
      * @return the detached Java value, possibly null for a nullable type
      * @throws IOException          if reading or writing fails
      * @throws YamlBindingException if the node cannot be bound
+     *
+     * @since 1.0.0
      */
     public <T> @Nullable T fromYaml(Reader yaml, TypeToken<T> type) throws IOException {
         return fromYamlTree(parse(yaml).root(), type);
@@ -271,6 +318,8 @@ public final class Gaml {
      * @return the detached Java value, possibly null for a nullable type
      * @throws IOException          if reading or writing fails
      * @throws YamlBindingException if the node cannot be bound
+     *
+     * @since 1.0.0
      */
     public <T> @Nullable T fromYaml(Reader yaml, Type type) throws IOException {
         return fromYamlTree(parse(yaml).root(), type);
@@ -284,6 +333,8 @@ public final class Gaml {
      * @param type complete declared Java type
      * @return the detached Java value, possibly null for a nullable type
      * @throws YamlBindingException if the node cannot be bound
+     *
+     * @since 1.0.0
      */
     public <T> @Nullable T fromYamlTree(YamlElement node, Class<T> type) {
         return fromYamlTree(node, (Type) type);
@@ -297,6 +348,8 @@ public final class Gaml {
      * @param type complete declared Java type
      * @return the detached Java value, possibly null for a nullable type
      * @throws YamlBindingException if the node cannot be bound
+     *
+     * @since 1.0.0
      */
     public <T> @Nullable T fromYamlTree(YamlElement node, TypeToken<T> type) {
         return fromYamlTree(node, type.getType());
@@ -310,6 +363,8 @@ public final class Gaml {
      * @param type complete declared Java type
      * @return the detached Java value, possibly null for a nullable type
      * @throws YamlBindingException if the node cannot be bound
+     *
+     * @since 1.0.0
      */
     public <T> @Nullable T fromYamlTree(YamlElement node, Type type) {
         return new Operation("$", new IdentityHashMap<>()).deserialize(node.deepCopy(), type, "");
@@ -322,6 +377,8 @@ public final class Gaml {
      * @param type complete declared Java type
      * @return the shared adapter
      * @throws YamlBindingException if reflective binding is unavailable
+     *
+     * @since 1.0.0
      */
     public <T> TypeAdapter<T> getAdapter(Class<T> type) {
         return getAdapter(TypeToken.get(type));
@@ -334,6 +391,8 @@ public final class Gaml {
      * @param type complete declared Java type
      * @return the shared adapter
      * @throws YamlBindingException if reflective binding is unavailable
+     *
+     * @since 1.0.0
      */
     @SuppressWarnings("unchecked")
     public synchronized <T> TypeAdapter<T> getAdapter(TypeToken<T> type) {
@@ -346,8 +405,8 @@ public final class Gaml {
         resolving.put(type, placeholder);
         try {
             placeholder.target = lookup(type, 0);
-            if (outer) resolving.forEach((k, v) -> cache.put(k, v.target));
-            return placeholder.target;
+            if (outer) resolving.forEach((k, v) -> cache.put(k, v.resolved()));
+            return placeholder.resolved();
         } catch (RuntimeException | Error e) {
             boolean discard = false;
             for (var it = resolving.keySet().iterator(); it.hasNext(); ) {
@@ -369,6 +428,8 @@ public final class Gaml {
      * @param type complete declared Java type
      * @return the delegated adapter
      * @throws IllegalArgumentException if the factory is unregistered
+     *
+     * @since 1.0.0
      */
     public <T> TypeAdapter<T> getDelegateAdapter(TypeAdapterFactory skip, TypeToken<T> type) {
         for (int i = 0; i < registrations.size(); i++)
@@ -376,17 +437,16 @@ public final class Gaml {
         throw new IllegalArgumentException("Factory is not registered");
     }
 
-    @SuppressWarnings("unchecked")
     private <T> TypeAdapter<T> lookup(TypeToken<T> type, int start) {
         return lookup(type, start, false);
     }
 
     private static final TypeAdapter<Object> DEFAULT_NULL = new TypeAdapter<>() {
-        public Object read(YamlElement node, DeserializationContext context) {
+        public @Nullable Object read(YamlElement node, DeserializationContext context) {
             return null;
         }
 
-        public YamlElement write(Object value, SerializationContext context) {
+        public YamlElement write(@Nullable Object value, SerializationContext context) {
             return new YamlNull();
         }
     };
@@ -401,8 +461,8 @@ public final class Gaml {
     private <T> TypeAdapter<T> lookup(TypeToken<T> type, int start, boolean isNull) {
         for (int i = start; i < registrations.size(); i++) {
             var r = registrations.get(i);
-            if (r.priority() == 0 && !r.type().equals(type.getType()) ||
-                    r.priority() == 1 && !((Class<?>) r.type()).isAssignableFrom(type.getRawType())) continue;
+            if (r.priority() == 0 && !type.getType().equals(r.type()) ||
+                    r.priority() == 1 && !((Class<?>) Objects.requireNonNull(r.type())).isAssignableFrom(type.getRawType())) continue;
             if (r.adapter() instanceof TypeAdapterFactory factory) {
                 var result = factory.create(this, type);
                 if (result != null) return result;
@@ -410,7 +470,7 @@ public final class Gaml {
             else {
                 int next = i + 1;
                 return new TypeAdapter<>() {
-                    private volatile TypeAdapter<T> delegate;
+                    private volatile @Nullable TypeAdapter<T> delegate;
 
                     public boolean readsNull() {
                         return !(r.adapter() instanceof YamlDeserializer<?>) && delegate().readsNull();
@@ -426,12 +486,12 @@ public final class Gaml {
                         return d;
                     }
 
-                    public YamlElement write(T value, SerializationContext context) {
+                    public YamlElement write(@Nullable T value, SerializationContext context) {
                         return r.adapter() instanceof YamlSerializer<?> s ? ((YamlSerializer<T>) s).serialize(value, type.getType(), context)
                                 : delegate().write(value, context);
                     }
 
-                    public T read(YamlElement node, DeserializationContext context) {
+                    public @Nullable T read(YamlElement node, DeserializationContext context) {
                         return r.adapter() instanceof YamlDeserializer<?> d ? ((YamlDeserializer<T>) d).deserialize(node, type.getType(), context)
                                 : delegate().read(node, context);
                     }
@@ -443,26 +503,30 @@ public final class Gaml {
     }
 
     private static final class Deferred<T> implements TypeAdapter<T> {
-        TypeAdapter<T> target;
+        @Nullable TypeAdapter<T> target;
 
-        public T read(YamlElement n, DeserializationContext c) {
-            return target.read(n, c);
+        TypeAdapter<T> resolved() {
+            return Objects.requireNonNull(target, "Adapter resolution is incomplete");
         }
 
-        public YamlElement write(T v, SerializationContext c) {
-            return target.write(v, c);
+        public @Nullable T read(YamlElement n, DeserializationContext c) {
+            return resolved().read(n, c);
+        }
+
+        public YamlElement write(@Nullable T v, SerializationContext c) {
+            return resolved().write(v, c);
         }
 
         public boolean handlesNull() {
-            return target.handlesNull();
+            return resolved().handlesNull();
         }
 
         public boolean readsNull() {
-            return target.readsNull();
+            return resolved().readsNull();
         }
 
         public boolean writesNull() {
-            return target.writesNull();
+            return resolved().writesNull();
         }
     }
 
@@ -497,7 +561,7 @@ public final class Gaml {
         }
 
         @SuppressWarnings("unchecked")
-        public YamlElement serialize(@Nullable Object value, Type type, String name, TypeAdapter<?> local) {
+        public YamlElement serialize(@Nullable Object value, Type type, String name, @Nullable TypeAdapter<?> local) {
             var c = child(name);
             if (value != null && active.put(value, true) != null) throw new YamlBindingException("Cycle at " + c.path);
             try {
@@ -518,12 +582,12 @@ public final class Gaml {
             }
         }
 
-        public <T> T deserialize(YamlElement node, Type type, String name) {
+        public <T> @Nullable T deserialize(YamlElement node, Type type, String name) {
             return deserialize(node, type, name, null);
         }
 
         @SuppressWarnings("unchecked")
-        public <T> T deserialize(YamlElement node, Type type, String name, TypeAdapter<?> local) {
+        public <T> @Nullable T deserialize(YamlElement node, Type type, String name, @Nullable TypeAdapter<?> local) {
             var c = child(name);
             try {
                 var token = TypeToken.get(type);

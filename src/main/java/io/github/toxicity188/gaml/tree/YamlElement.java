@@ -1,12 +1,23 @@
+/*
+ * This source file is part of gaml.
+ * Copyright (c) 2026 toxicity188
+ * Licensed under the MIT License.
+ * See LICENSE.md file for the full license text.
+ */
+
 package io.github.toxicity188.gaml.tree;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
 /**
  * Mutable node with one container parent. Remove a child before attaching it elsewhere.
+ *
+ * @since 1.0.0
  */
 public abstract sealed class YamlElement permits YamlMapping, YamlSequence, YamlScalar, YamlNull {
-    private YamlElement parent;
+    private @Nullable YamlElement parent;
     private YamlComments comments = YamlComments.EMPTY;
     private String style = "";
     private int line, column;
@@ -15,6 +26,8 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
      * Reads or replaces the immutable comment snapshot associated with this node.
      *
      * @return the current comment snapshot
+     *
+     * @since 1.0.0
      */
     public final YamlComments comments() {
         return comments;
@@ -24,6 +37,8 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
      * Reads or replaces the immutable comment snapshot associated with this node.
      *
      * @param value new metadata
+     *
+     * @since 1.0.0
      */
     public final void comments(YamlComments value) {
         comments = Objects.requireNonNull(value);
@@ -33,6 +48,8 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
      * Reads or replaces the presentation style name; an empty name uses the codec default.
      *
      * @return the current style name
+     *
+     * @since 1.0.0
      */
     public final String style() {
         return style;
@@ -42,6 +59,8 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
      * Reads or replaces the presentation style name; an empty name uses the codec default.
      *
      * @param value new metadata
+     *
+     * @since 1.0.0
      */
     public final void style(String value) {
         style = Objects.requireNonNull(value);
@@ -51,6 +70,8 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
      * Returns the original one-based source line, or zero when unknown.
      *
      * @return the source line
+     *
+     * @since 1.0.0
      */
     public final int line() {
         return line;
@@ -60,6 +81,8 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
      * Returns the original one-based source column, or zero when unknown.
      *
      * @return the source column
+     *
+     * @since 1.0.0
      */
     public final int column() {
         return column;
@@ -70,6 +93,8 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
      *
      * @param line   one-based source line or zero
      * @param column one-based source column or zero
+     *
+     * @since 1.0.0
      */
     public final void location(int line, int column) {
         this.line = line;
@@ -84,7 +109,7 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
         child.parent = this;
     }
 
-    final void detach(YamlElement child) {
+    final void detach(@Nullable YamlElement child) {
         if (child != null) child.parent = null;
     }
 
@@ -97,6 +122,8 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
 
     /**
      * @return an independent subtree including presentation metadata
+     *
+     * @since 1.0.0
      */
     public abstract YamlElement deepCopy();
 }

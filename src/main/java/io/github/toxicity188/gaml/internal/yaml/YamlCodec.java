@@ -1,3 +1,10 @@
+/*
+ * This source file is part of gaml.
+ * Copyright (c) 2026 toxicity188
+ * Licensed under the MIT License.
+ * See LICENSE.md file for the full license text.
+ */
+
 package io.github.toxicity188.gaml.internal.yaml;
 
 import io.github.toxicity188.gaml.exception.YamlParseException;
@@ -16,6 +23,8 @@ import java.math.*;
 
 /**
  * Single-document YAML 1.2 node bridge. Each invocation owns its parser and traversal state.
+ *
+ * @since 1.0.0
  */
 public final class YamlCodec {
     public static final int LIMIT = 3_000_000;

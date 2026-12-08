@@ -1,3 +1,10 @@
+/*
+ * This source file is part of gaml.
+ * Copyright (c) 2026 toxicity188
+ * Licensed under the MIT License.
+ * See LICENSE.md file for the full license text.
+ */
+
 package io.github.toxicity188.gaml;
 
 import io.github.toxicity188.gaml.adapter.*;
@@ -28,7 +35,7 @@ class BindingTest {
 
     @Test
     void ordinaryAccessorContributesSerializedNameAndAliases() {
-        var value = gaml.fromYaml("n: 5", NamedAccessor.class);
+        var value = assertInstanceOf(NamedAccessor.class, gaml.fromYaml("n: 5", NamedAccessor.class));
         assertEquals(5, value.value);
         assertTrue(((YamlMapping) gaml.toYamlTree(value)).contains("number"));
     }
@@ -112,13 +119,13 @@ class BindingTest {
     void resolvesFullTypesAndInvokesConstructors() {
         var token = new TypeToken<Map<String, List<Box<Port>>>>() {
         };
-        var bound = gaml.fromYaml("x: [{value: {p: 5}}]", token);
-        assertEquals(new Port(5), bound.get("x").get(0).value());
+        var bound = Objects.requireNonNull(gaml.fromYaml("x: [{value: {p: 5}}]", token));
+        assertEquals(new Port(5), Objects.requireNonNull(bound.get("x")).get(0).value());
         assertEquals(bound, gaml.fromYaml(gaml.toYaml(bound, token), token));
-        assertEquals(5, gaml.fromYaml("value: 5", Child.class).value);
-        assertEquals(List.of(1), gaml.fromYaml("value: [1]", new TypeToken<Constructed<List<Integer>>>() {
-        }).value);
-        assertEquals(123, gaml.fromYaml("{}", Init.class).number);
+        assertEquals(5, assertInstanceOf(Child.class, gaml.fromYaml("value: 5", Child.class)).value);
+        assertEquals(List.of(1), Objects.requireNonNull(gaml.fromYaml("value: [1]", new TypeToken<Constructed<List<Integer>>>() {
+        })).value);
+        assertEquals(123, assertInstanceOf(Init.class, gaml.fromYaml("{}", Init.class)).number);
         assertEquals("negative port", assertThrows(YamlBindingException.class, () -> gaml.fromYaml("p: -1", Port.class)).getCause().getMessage());
         assertThrows(YamlBindingException.class, () -> gaml.fromYaml("{p: 1, port: 1}", Port.class));
         assertThrows(YamlBindingException.class, () -> gaml.fromYaml("{}", Port.class));
@@ -131,14 +138,14 @@ class BindingTest {
         assertArrayEquals(new int[]{2}, gaml.fromYaml("[2]", int[].class));
         assertEquals(Set.of(2), gaml.fromYaml("[2, 2]", new TypeToken<Set<Integer>>() {
         }));
-        assertEquals(TypeToken.getParameterized(List.class, Integer.class), new TypeToken<List<Integer>>() {
-        });
+        assertEquals(new TypeToken<List<Integer>>() {
+        }, TypeToken.getParameterized(List.class, Integer.class));
         assertThrows(YamlBindingException.class, () -> gaml.fromYaml("2147483648", int.class));
         assertThrows(YamlBindingException.class, () -> gaml.fromYaml("1.2", int.class));
         assertThrows(YamlBindingException.class, () -> gaml.fromYaml("{'01': a, '1': b}", new TypeToken<Map<Integer, String>>() {
         }));
-        assertEquals(List.of(new Box<>(1)), Arrays.asList(gaml.fromYaml("[{value: 1}]", new TypeToken<Box<Integer>[]>() {
-        })));
+        assertEquals(List.of(new Box<>(1)), Arrays.asList(Objects.requireNonNull(gaml.fromYaml("[{value: 1}]", new TypeToken<Box<Integer>[]>() {
+        }))));
     }
 
     @Test
@@ -174,7 +181,7 @@ class BindingTest {
 
     @Test
     void distinguishesMissingNullAndNonNullAndInvokesRecordAccessor() {
-        var value = gaml.fromYaml("{required: x, present: null}", NullableInput.class);
+        var value = assertInstanceOf(NullableInput.class, gaml.fromYaml("{required: x, present: null}", NullableInput.class));
         assertNull(value.optional());
         assertNull(value.present());
         assertThrows(YamlBindingException.class, () -> gaml.fromYaml("{required: null, present: x}", NullableInput.class));

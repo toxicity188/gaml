@@ -1,3 +1,10 @@
+/*
+ * This source file is part of gaml.
+ * Copyright (c) 2026 toxicity188
+ * Licensed under the MIT License.
+ * See LICENSE.md file for the full license text.
+ */
+
 package io.github.toxicity188.gaml.tree;
 
 import java.math.*;
@@ -5,6 +12,8 @@ import java.util.Objects;
 
 /**
  * Exact scalar with an immutable String, Boolean, BigInteger or BigDecimal payload.
+ *
+ * @since 1.0.0
  */
 public final class YamlScalar extends YamlElement {
     private final Object value;
@@ -13,6 +22,8 @@ public final class YamlScalar extends YamlElement {
      * Creates a scalar with an immutable payload. Numeric inputs must be supported finite values.
      *
      * @param value scalar payload
+     *
+     * @since 1.0.0
      */
     public YamlScalar(String value) {
         this.value = Objects.requireNonNull(value);
@@ -22,6 +33,8 @@ public final class YamlScalar extends YamlElement {
      * Creates a scalar with an immutable payload. Numeric inputs must be supported finite values.
      *
      * @param value scalar payload
+     *
+     * @since 1.0.0
      */
     public YamlScalar(boolean value) {
         this.value = value;
@@ -31,6 +44,8 @@ public final class YamlScalar extends YamlElement {
      * Creates a scalar with an immutable payload. Numeric inputs must be supported finite values.
      *
      * @param value scalar payload
+     *
+     * @since 1.0.0
      */
     public YamlScalar(Number value) {
         Objects.requireNonNull(value);
@@ -45,6 +60,8 @@ public final class YamlScalar extends YamlElement {
      * Returns the immutable scalar payload.
      *
      * @return a String, Boolean, BigInteger or BigDecimal
+     *
+     * @since 1.0.0
      */
     public Object value() {
         return value;

@@ -1,3 +1,10 @@
+/*
+ * This source file is part of gaml.
+ * Copyright (c) 2026 toxicity188
+ * Licensed under the MIT License.
+ * See LICENSE.md file for the full license text.
+ */
+
 package io.github.toxicity188.gaml;
 
 import io.github.toxicity188.gaml.adapter.*;
@@ -13,6 +20,8 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -34,7 +43,7 @@ class ContractTest {
     void caughtNestedLookupFailureDiscardsItsDependentAdapters() {
         var lookups = new AtomicInteger();
         var factory = new TypeAdapterFactory() {
-            public <T> TypeAdapter<T> create(Gaml g, TypeToken<T> type) {
+            public <T> @Nullable TypeAdapter<T> create(@NotNull Gaml g, @NotNull TypeToken<T> type) {
                 if (type.getRawType() == Left.class) {
                     assertThrows(IllegalStateException.class, () -> g.getAdapter(Right.class));
                 } else if (type.getRawType() == Right.class) {
@@ -57,11 +66,11 @@ class ContractTest {
     Path directory;
 
     static class Constant implements TypeAdapter<String> {
-        public YamlElement write(String v, SerializationContext c) {
+        public @NotNull YamlElement write(@Nullable String v, @NotNull SerializationContext c) {
             return new YamlScalar("property");
         }
 
-        public String read(YamlElement v, DeserializationContext c) {
+        public String read(@NotNull YamlElement v, @NotNull DeserializationContext c) {
             return "property";
         }
     }
@@ -96,16 +105,16 @@ class ContractTest {
                 return true;
             }
 
-            public String read(YamlElement value, DeserializationContext context) {
+            public String read(@NotNull YamlElement value, @NotNull DeserializationContext context) {
                 return value instanceof YamlNull ? "empty" : "present";
             }
 
-            public YamlElement write(String value, SerializationContext context) {
+            public @NotNull YamlElement write(@Nullable String value, @NotNull SerializationContext context) {
                 return new YamlScalar("custom");
             }
         };
         var g = new GamlBuilder().registerTypeAdapter(String.class, custom)
-                .registerTypeAdapter(String.class, (YamlSerializer<String>) (v, t, c) -> new YamlScalar(v)).create();
+                .registerTypeAdapter(String.class, (YamlSerializer<String>) (v, t, c) -> new YamlScalar(Objects.requireNonNull(v))).create();
         assertEquals("empty", g.fromYaml("null", String.class));
         assertInstanceOf(YamlNull.class, g.toYamlTree(null, String.class));
     }
@@ -114,7 +123,7 @@ class ContractTest {
     void resolvesFactoriesOnceAndDelegatesPastFactory() {
         var count = new AtomicInteger();
         var factory = new TypeAdapterFactory() {
-            public <T> TypeAdapter<T> create(Gaml g, TypeToken<T> t) {
+            public <T> @NotNull TypeAdapter<T> create(@NotNull Gaml g, @NotNull TypeToken<T> t) {
                 if (t.getRawType() == Left.class) {
                     count.incrementAndGet();
                     g.getAdapter(Right.class);
@@ -143,7 +152,7 @@ class ContractTest {
     void validationAndFailedResolutionCleanup() {
         var counter = new AtomicInteger();
         var gaml = new GamlBuilder().registerTypeAdapterFactory(new TypeAdapterFactory() {
-            public <T> TypeAdapter<T> create(Gaml g, TypeToken<T> t) {
+            public <T> @Nullable TypeAdapter<T> create(@NotNull Gaml g, @NotNull TypeToken<T> t) {
                 if (counter.getAndIncrement() == 0) throw new IllegalStateException("try again");
                 return null;
             }
