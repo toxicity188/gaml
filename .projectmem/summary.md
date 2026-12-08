@@ -26,6 +26,7 @@ gaml binds Java 17 values and manages configuration files on the same mutable, c
 
 ## Notes
 - New feature: feat: update API [src/main/java/io/github/toxicity188/gaml/Gaml.java]
+- New feature: feat: apply Dokka [gaml-kotlin/src/main/kotlin/io/github/toxicity188/gaml/kotlin/GamlKotlin.kt]
 
 ## Key files
 - `TreeTest.rejectsUnsupportedInputs`
