@@ -1,0 +1,158 @@
+package io.github.toxicity188.gaml.config;
+
+import io.github.toxicity188.gaml.*;
+import io.github.toxicity188.gaml.config.update.*;
+import io.github.toxicity188.gaml.exception.ConfigUpdateException;
+import io.github.toxicity188.gaml.tree.*;
+
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.*;
+
+/**
+ * Builds independent config instances. Defaults streams are consumed immediately and remain caller-owned.
+ */
+public final class YamlConfigBuilder {
+    final Path path;
+    Gaml gaml = new GamlBuilder().create();
+    YamlMapping defaults;
+    YamlPath version;
+    boolean update, save, backup, create;
+    UpdatePolicy policy = UpdatePolicy.DEFAULT;
+    final SortedMap<Integer, ConfigMigration> migrations = new TreeMap<>();
+
+    YamlConfigBuilder(Path path) {
+        this.path = Objects.requireNonNull(path);
+    }
+
+    /**
+     * Selects the shared binding configuration.
+     *
+     * @param value the designated setting
+     * @return this builder
+     */
+    public YamlConfigBuilder gaml(Gaml value) {
+        gaml = Objects.requireNonNull(value);
+        return this;
+    }
+
+    /**
+     * Parses and snapshots caller-owned defaults immediately. The stream remains open.
+     *
+     * @param stream caller-owned UTF-8 stream; a missing resource fails
+     * @return this builder
+     * @throws IOException if reading or writing fails
+     */
+    public YamlConfigBuilder defaults(InputStream stream) throws IOException {
+        if (stream == null) throw new FileNotFoundException("Missing defaults resource");
+        defaults = mapping(gaml.parse(new InputStreamReader(stream, StandardCharsets.UTF_8)));
+        return this;
+    }
+
+    static YamlMapping mapping(YamlDocument document) {
+        if (document.root() instanceof YamlMapping m) return m;
+        throw new ConfigUpdateException("Config requires a mapping root");
+    }
+
+    /**
+     * Protects a path for monotonic integer versioning.
+     *
+     * @param value the designated setting
+     * @return this builder
+     */
+    public YamlConfigBuilder versionPath(String value) {
+        return versionPath(YamlPath.parse(value));
+    }
+
+    /**
+     * Protects a path for monotonic integer versioning.
+     *
+     * @param value the designated setting
+     * @return this builder
+     */
+    public YamlConfigBuilder versionPath(YamlPath value) {
+        if (value.segments().isEmpty()) throw new IllegalArgumentException("Version path cannot be the root");
+        version = value;
+        return this;
+    }
+
+    /**
+     * Controls automatic reconciliation on build and reload.
+     *
+     * @param enabled whether to enable this behavior
+     * @return this builder
+     */
+    public YamlConfigBuilder autoUpdate(boolean enabled) {
+        update = enabled;
+        return this;
+    }
+
+    /**
+     * Controls persistence of automatic creation and reconciliation.
+     *
+     * @param enabled whether to enable this behavior
+     * @return this builder
+     */
+    public YamlConfigBuilder autoSave(boolean enabled) {
+        save = enabled;
+        return this;
+    }
+
+    /**
+     * Controls creation of uniquely named backups before file replacement.
+     *
+     * @param enabled whether to enable this behavior
+     * @return this builder
+     */
+    public YamlConfigBuilder backup(boolean enabled) {
+        backup = enabled;
+        return this;
+    }
+
+    /**
+     * Allows initialization of an empty config when defaults and file are absent.
+     *
+     * @param enabled whether to enable this behavior
+     * @return this builder
+     */
+    public YamlConfigBuilder createIfMissing(boolean enabled) {
+        create = enabled;
+        return this;
+    }
+
+    /**
+     * Selects the immutable reconciliation settings.
+     *
+     * @param value the designated setting
+     * @return this builder
+     */
+    public YamlConfigBuilder updatePolicy(UpdatePolicy value) {
+        policy = Objects.requireNonNull(value);
+        return this;
+    }
+
+    /**
+     * Registers one consecutive migration edge. Invalid or duplicate edges fail.
+     *
+     * @param from     nonnegative starting version
+     * @param to       starting version plus one
+     * @param callback migration operating on a detached document
+     * @return this builder
+     */
+    public YamlConfigBuilder migration(int from, int to, ConfigMigration callback) {
+        if (from < 0 || to < 0 || to - from != 1 || migrations.putIfAbsent(from, Objects.requireNonNull(callback)) != null)
+            throw new IllegalArgumentException("Invalid or duplicate migration edge");
+        return this;
+    }
+
+    /**
+     * Loads and validates the configuration using independent builder snapshots.
+     *
+     * @return the new mutable config
+     * @throws IOException if reading or writing fails
+     */
+    public YamlConfig build() throws IOException {
+        return new YamlConfig(this);
+    }
+}

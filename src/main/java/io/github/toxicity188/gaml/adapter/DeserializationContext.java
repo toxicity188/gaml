@@ -1,0 +1,52 @@
+package io.github.toxicity188.gaml.adapter;
+
+import java.lang.reflect.Type;
+
+import io.github.toxicity188.gaml.tree.YamlElement;
+
+/**
+ * Operation-local recursive conversion. The caller must supply the expected type.
+ */
+public interface DeserializationContext {
+    /**
+     * Binds a child node using the requested type and current diagnostic path.
+     *
+     * @param <T>   requested Java type
+     * @param node  operation-owned source node
+     * @param type  complete requested Java type
+     * @param child child name for diagnostics
+     * @return the bound value, possibly null
+     */
+    <T> @org.jetbrains.annotations.Nullable T deserialize(YamlElement node, Type type, String child);
+
+    /**
+     * Binds a child node using the requested type and current diagnostic path.
+     *
+     * @param <T>     requested Java type
+     * @param node    operation-owned source node
+     * @param type    complete requested Java type
+     * @param child   child name for diagnostics
+     * @param adapter property override, or null for normal lookup
+     * @return the bound value, possibly null
+     */
+    <T> @org.jetbrains.annotations.Nullable T deserialize(YamlElement node, Type type, String child, @org.jetbrains.annotations.Nullable TypeAdapter<?> adapter);
+
+    /**
+     * Binds a child node using the requested type and current diagnostic path.
+     *
+     * @param <T>  requested Java type
+     * @param node operation-owned source node
+     * @param type complete requested Java type
+     * @return the bound value, possibly null
+     */
+    default <T> @org.jetbrains.annotations.Nullable T deserialize(YamlElement node, Type type) {
+        return deserialize(node, type, "");
+    }
+
+    /**
+     * Returns the current diagnostic path.
+     *
+     * @return the path from the operation root
+     */
+    String path();
+}
