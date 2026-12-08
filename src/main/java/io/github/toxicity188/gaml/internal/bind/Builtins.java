@@ -29,6 +29,12 @@ public final class Builtins {
     private Builtins() {
     }
 
+    @SuppressWarnings("unchecked")
+    public static <T> TypeAdapter<T> constructorAdapter(TypeToken<T> type, NamingPolicy naming, boolean nulls,
+                                                        boolean strict, ConstructorBinding<T> binding) {
+        return (TypeAdapter<T>) new ObjectAdapter(type.getType(), type.getRawType(), naming, nulls, strict, binding);
+    }
+
     private interface Writer {
         YamlElement write(Object value, SerializationContext context);
     }
@@ -135,7 +141,7 @@ public final class Builtins {
                 return result;
             });
         }
-        return new ObjectAdapter(type, raw, naming, nulls, strict);
+        return new ObjectAdapter(type, raw, naming, nulls, strict, null);
     }
 
     private static String keyName(Object key) {

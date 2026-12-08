@@ -15,7 +15,7 @@ References (design inspiration, not source code to copy):
 ## 2. Build and engineering conventions
 
 - Java 17 minimum for a new project; Java library, Gradle Kotlin DSL, Gradle Wrapper, Maven Central, JUnit Jupiter. Preserve an existing compatible toolchain and package namespace. If absent, use `io.github.toxicity188.gaml` provisionally; do not publish under unconfirmed coordinates.
-- Start with one Java module (`gaml`). An optional `gaml-kotlin` module may follow; do not require Kotlin or kotlin-reflect in core.
+- Start with one Java module (`gaml`). The optional `gaml-kotlin` module supplies Kotlin/JVM extensions and constructor support; do not require Kotlin or kotlin-reflect in core.
 - Use SnakeYAML Engine for YAML 1.2 parsing/emission and GeAnTyRef for generic reflection. Pin verified stable versions compatible with the target JDK. No snapshots, dynamic versions, Gson or BoostedYAML runtime dependency. Follow existing annotation conventions; otherwise choose one documented nullability scheme.
 - Declare bundled libraries in Gradle's `embedded` configuration. Shadow relocates SnakeYAML Engine to `io.github.toxicity188.gaml.internal.snakeyaml` and GeAnTyRef to `io.github.toxicity188.gaml.internal.geantyref`. Keep the shaded JAR as the default binary, preserve upstream license notices, leave minimization disabled, and keep bundled dependencies out of the published POM and Gradle Module Metadata.
 - Public APIs must not expose SnakeYAML or GeAnTyRef classes. Use standard Java types and gaml-owned abstractions. Do not copy third-party implementations; respect licenses.
@@ -230,6 +230,14 @@ Use `./gradlew test`, `./gradlew check`, `./gradlew build` (Windows equivalent i
 5. Complete custom adapters, annotations, error handling and integration tests. Add README and Javadoc. Keep each phase buildable; add internal plumbing before publishing incomplete public methods.
 6. Review dependency boundaries, security limits, resource ownership, thread safety and tests. Deliver working code, not merely a scaffold, plan, TODO or placeholder.
 
-Required for initial Java release: all core tree/config/binding behaviors above, tests and usage documentation. Optional follow-up (not required unless explicitly requested): `gaml-kotlin` with reified extensions, Kotlin primary constructor/defaults via callBy and KType nullability; streaming adapters; complex YAML keys; multi-document streams; anchor identity/byte-exact formatting; publishing automation. Do not claim full Kotlin data-class default/nullability support from Java reflection alone.
+Required for initial Java release: all core tree/config/binding behaviors above, tests and usage documentation. Optional follow-up (not required unless explicitly requested): streaming adapters; complex YAML keys; multi-document streams; anchor identity/byte-exact formatting; publishing automation. Do not claim full Kotlin data-class default/nullability support from Java reflection alone.
 
 Final report: summarize changes by component, public API examples, dependency versions and rationale, exact verification commands/results, deviations from this document, known limitations and unresolved blockers. Distinguish verified facts from assumptions. Never claim completion of unimplemented optional or required features.
+
+## Kotlin API documentation
+
+Keep English KDoc on public Kotlin declarations. Generate the public reference with
+`./gradlew :gaml-kotlin:dokkaGeneratePublicationHtml`. The Kotlin Maven publication
+uses Vanniktech's `JavadocJar.Dokka` with that task. Inspect the classifier archive
+built by `:gaml-kotlin:dokkaJavadocJar` when changing documentation or packaging.
+The root Java publication uses its existing Javadoc task.

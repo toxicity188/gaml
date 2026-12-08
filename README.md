@@ -1,5 +1,7 @@
 # gaml
 
+Kotlin/JVM users can add the optional [gaml-kotlin module](docs/kotlin.md) for typed extensions and constructor defaults.
+
 See the [API usage guide](docs/README.md) for feature-by-feature examples, failure cases, and ownership contracts.
 
 gaml binds Java 17 values and manages configuration files on the same mutable, comment-aware YAML 1.2 tree. The single Gradle Java library uses SnakeYAML Engine for parsing and emission and GeAnTyRef for generic reflection.
@@ -93,3 +95,6 @@ GitHub Packages uses the workflow's `GITHUB_TOKEN`.
 ## License
 
 gaml is licensed under the [MIT License](LICENSE.md). The binary carries the upstream Apache 2.0 license files for [SnakeYAML Engine](licenses/snakeyaml-engine-LICENSE.txt) and [GeAnTyRef](licenses/geantyref-LICENSE.txt) under `META-INF/licenses/`.
+
+Generate the Kotlin API reference with `./gradlew :gaml-kotlin:dokkaGeneratePublicationHtml`.
+The Kotlin artifact ships Dokka HTML in its `javadoc` classifier. See the [Kotlin guide](docs/kotlin.md#generated-api-reference).

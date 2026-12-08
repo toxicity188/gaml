@@ -34,9 +34,11 @@ final class ObjectAdapter implements TypeAdapter<Object> {
     private final List<Property> properties = new ArrayList<>();
     private final Map<String, Property> inputs = new HashMap<>();
     private final Constructor<?> constructor;
+    private final ConstructorBinding<?> binding;
     private final boolean nulls, strict;
 
-    ObjectAdapter(Type type, Class<?> raw, NamingPolicy naming, boolean nulls, boolean strict) {
+    ObjectAdapter(Type type, Class<?> raw, NamingPolicy naming, boolean nulls, boolean strict, @Nullable ConstructorBinding<?> binding) {
+        this.binding = binding;
         this.nulls = nulls;
         this.strict = strict;
         if (raw.isInterface() || Modifier.isAbstract(raw.getModifiers()) || raw.isMemberClass() && !Modifier.isStatic(raw.getModifiers()))
@@ -45,7 +47,7 @@ final class ObjectAdapter implements TypeAdapter<Object> {
         for (var cls = raw; cls != null && cls != Object.class; cls = cls.getSuperclass()) {
             for (var f : cls.getDeclaredFields()) {
                 int flags = f.getModifiers();
-                if (Modifier.isStatic(flags) || Modifier.isTransient(flags) || f.isSynthetic() || f.isAnnotationPresent(YamlIgnore.class))
+                if (Modifier.isStatic(flags) || Modifier.isTransient(flags) || f.isSynthetic() || (binding == null && f.isAnnotationPresent(YamlIgnore.class)))
                     continue;
                 if (fields.putIfAbsent(f.getName(), f) != null) throw invalid("Hidden field " + f.getName());
             }
@@ -62,13 +64,14 @@ final class ObjectAdapter implements TypeAdapter<Object> {
             var name = annotation(getter == null ? List.of(f) : List.of(f, getter), SerializedName.class);
             if (name != null) wireNames.put(name.value(), f);
         }
-        constructor = select(raw, fields, wireNames);
+        constructor = binding == null ? select(raw, fields, wireNames) : binding.constructor();
+        if (constructor.getDeclaringClass() != raw) throw invalid("Constructor does not belong to " + raw);
         access(constructor);
         var parameters = constructor.getParameters();
         var arguments = GenericTypeReflector.getExactParameterTypes(constructor, type);
         var positions = new HashMap<Field, Integer>();
         for (int i = 0; i < parameters.length; i++) {
-            var field = match(parameters[i], fields, wireNames);
+            var field = binding == null ? match(parameters[i], fields, wireNames) : fields.get(binding.parameterName(i));
             if (field == null || positions.put(field, i) != null)
                 throw invalid("Constructor parameter has no unique readable property");
         }
@@ -91,10 +94,11 @@ final class ObjectAdapter implements TypeAdapter<Object> {
             int pos = positions.getOrDefault(f, -1);
             if (pos >= 0) {
                 metadata.add(parameters[pos]);
-                if (!propertyType.equals(arguments[pos])) throw invalid("Constructor type differs for " + f.getName());
+                if (!propertyType.equals(arguments[pos]) && (binding == null || !GenericTypeReflector.isSuperType(arguments[pos], propertyType)))
+                    throw invalid("Constructor type differs for " + f.getName());
             }
             if (metadata.stream().anyMatch(m -> m.isAnnotationPresent(YamlIgnore.class))) {
-                if (pos >= 0) throw invalid("Ignored constructor parameter " + f.getName());
+                if (pos >= 0 && (binding == null || !binding.optional(pos))) throw invalid("Ignored constructor parameter " + f.getName());
                 continue;
             }
             var serialized = annotation(metadata, SerializedName.class);
@@ -104,6 +108,11 @@ final class ObjectAdapter implements TypeAdapter<Object> {
             var comment = annotation(metadata, YamlComment.class);
             boolean nullable = annotation(metadata, YamlNullable.class) != null;
             boolean nonnull = annotation(metadata, YamlNonNull.class) != null || f.getType().isPrimitive();
+            if (binding != null) {
+                var acceptsNull = binding.nullable(f.getName());
+                nullable |= Boolean.TRUE.equals(acceptsNull);
+                nonnull |= Boolean.FALSE.equals(acceptsNull);
+            }
             if (nullable && nonnull) throw invalid("Conflicting nullability for " + name);
             var property = new Property(f, accessor, propertyType, name, aliases, pos, nullable, nonnull,
                     adapter == null ? null : local(adapter), comment == null ? YamlComments.EMPTY :
@@ -205,7 +214,7 @@ final class ObjectAdapter implements TypeAdapter<Object> {
         for (var p : properties) {
             try {
                 var v = p.accessor == null ? p.field.get(value) : p.accessor.invoke(value);
-                if (v == null && !nulls && (p.argument < 0 || p.nullable || p.nonnull)) continue;
+                if (v == null && !nulls && (p.argument < 0 || (p.nullable && (binding == null || !binding.optional(p.argument))) || p.nonnull)) continue;
                 map.put(p.name, BindingContext.write(c, v, p.type, p.name, p.adapter));
                 map.keyComments(p.name, p.comments);
             } catch (ReflectiveOperationException e) {
@@ -218,6 +227,7 @@ final class ObjectAdapter implements TypeAdapter<Object> {
     public Object read(@NotNull YamlElement node, @NotNull DeserializationContext c) {
         var map = (YamlMapping) node;
         var args = new Object[constructor.getParameterCount()];
+        var present = new boolean[args.length];
         var values = new LinkedHashMap<Property, Object>();
         for (var e : map) {
             var p = inputs.get(e.getKey());
@@ -232,13 +242,16 @@ final class ObjectAdapter implements TypeAdapter<Object> {
                 throw invalid("Cannot assign final field " + p.field);
             Object v = BindingContext.read(c, e.getValue(), p.type, e.getKey(), p.adapter);
             values.put(p, v);
-            if (p.argument >= 0) args[p.argument] = v;
+            if (p.argument >= 0) {
+                args[p.argument] = v;
+                present[p.argument] = true;
+            }
         }
         for (var p : properties)
-            if (p.argument >= 0 && !p.nullable && !values.containsKey(p))
+            if (p.argument >= 0 && !p.nullable && !present[p.argument] && (binding == null || !binding.optional(p.argument)))
                 throw invalid("Missing required property " + BindingContext.member(c.path(), p.name));
         try {
-            var result = constructor.newInstance(args);
+            var result = binding == null ? constructor.newInstance(args) : binding.construct(args, present);
             for (var entry : values.entrySet())
                 if (entry.getKey().argument < 0) entry.getKey().field.set(result, entry.getValue());
             return result;

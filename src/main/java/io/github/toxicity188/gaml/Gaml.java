@@ -621,4 +621,16 @@ public final class Gaml {
             }
         }
     }
+
+    /**
+     * Creates a reflective adapter with language-specific defaults and nullability.
+     * @param <T> bound value type
+     * @param type complete requested type
+     * @param binding constructor metadata for that type
+     * @return reflective adapter using this instance's property binding settings
+     * @since 1.0.0
+     */
+    public <T> TypeAdapter<T> constructorAdapter(TypeToken<T> type, ConstructorBinding<T> binding) {
+        return Builtins.constructorAdapter(type, settings.naming, settings.nulls, settings.strictUnknown, binding);
+    }
 }

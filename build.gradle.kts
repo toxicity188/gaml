@@ -1,10 +1,12 @@
 import com.vanniktech.maven.publish.JavaLibrary
 import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.SourcesJar
+import org.gradle.api.attributes.java.TargetJvmEnvironment
 import org.gradle.api.attributes.Bundling
 import org.gradle.jvm.tasks.Jar
 
 plugins {
+    kotlin("jvm") version "2.5.0" apply false
     `java-library`
     id("com.gradleup.shadow") version "9.6.1"
     id("com.vanniktech.maven.publish") version "0.37.0"
@@ -67,6 +69,7 @@ tasks.shadowJar {
 // Keep the Java component's API and runtime metadata while replacing its binary.
 listOf(configurations.apiElements, configurations.runtimeElements).forEach { elements ->
     elements.configure {
+        attributes.attribute(TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE, objects.named(TargetJvmEnvironment.STANDARD_JVM))
         attributes.attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.SHADOWED))
         outgoing.artifacts.clear()
         outgoing.artifact(tasks.shadowJar)

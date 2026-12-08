@@ -4,6 +4,7 @@ Start with the task you need to perform. All examples target Java 17 and the pub
 
 | Task | Guide |
 |---|---|
+| Use Kotlin extensions, DSLs and constructor defaults | [Kotlin/JVM](kotlin.md) |
 | Parse YAML, access typed nodes and scalars, edit comments, and copy nodes | [Documents and trees](tree.md) |
 | Bind values, collections and generic records, configure names and nulls | [Java binding](binding.md) |
 | Supply a scalar codec, override one property, delegate from a factory | [Custom adapters](adapters.md) |
@@ -29,3 +30,7 @@ Use a shared `Gaml` for binding when its registered adapters are thread-safe. Us
 ## Distribution
 
 The default `io.github.toxicity188.gaml:gaml` artifact embeds SnakeYAML Engine under `io.github.toxicity188.gaml.internal.snakeyaml` and GeAnTyRef under `io.github.toxicity188.gaml.internal.geantyref`. Both packages are private implementation details. The POM and Gradle Module Metadata omit the bundled libraries. Their upstream license files are in `META-INF/licenses/` inside the binary.
+
+For the Kotlin API reference, run `./gradlew :gaml-kotlin:dokkaGeneratePublicationHtml`.
+The Kotlin publication includes these pages in its `javadoc` classifier. See the
+[Kotlin guide](kotlin.md#generated-api-reference) for the local HTML and archive paths.
