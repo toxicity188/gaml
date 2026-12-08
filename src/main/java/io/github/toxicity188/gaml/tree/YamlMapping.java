@@ -17,6 +17,21 @@ import java.util.*;
  * @since 1.0.0
  */
 public final class YamlMapping extends YamlElement implements Iterable<Map.Entry<String, YamlElement>> {
+    /**
+     * Creates a mapping with independent copies of the supplied nodes in order.
+     *
+     * @param entries string keys and non-null nodes in iteration order
+     * @return a new mutable mapping
+     * @throws NullPointerException if any input is null
+     *
+     * @since 1.0.0
+     */
+    public static YamlMapping of(Map<String, ? extends YamlElement> entries) {
+        var mapping = new YamlMapping();
+        entries.forEach((key, node) -> mapping.put(key, node.deepCopy()));
+        return mapping;
+    }
+
     private final Map<String, YamlElement> values = new LinkedHashMap<>();
     private final Map<String, YamlElement> view = Collections.unmodifiableMap(values);
     private final Map<String, YamlComments> comments = new HashMap<>();

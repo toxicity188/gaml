@@ -23,7 +23,7 @@ public interface DeserializationContext {
      * @param <T>   requested Java type
      * @param node  operation-owned source node
      * @param type  complete requested Java type
-     * @param child child name for diagnostics
+     * @param child literal child key, or an empty string to keep the current path
      * @return the bound value, possibly null
      *
      * @since 1.0.0
@@ -36,7 +36,7 @@ public interface DeserializationContext {
      * @param <T>     requested Java type
      * @param node    operation-owned source node
      * @param type    complete requested Java type
-     * @param child   child name for diagnostics
+     * @param child   literal child key, or an empty string to keep the current path
      * @param adapter property override, or null for normal lookup
      * @return the bound value, possibly null
      *

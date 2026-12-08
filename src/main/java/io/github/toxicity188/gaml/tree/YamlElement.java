@@ -23,6 +23,89 @@ public abstract sealed class YamlElement permits YamlMapping, YamlSequence, Yaml
     private int line, column;
 
     /**
+     * Checks whether this node is a mapping.
+     *
+     * @return true if this node is a mapping
+     *
+     * @since 1.0.0
+     */
+    public final boolean isMapping() {
+        return this instanceof YamlMapping;
+    }
+
+    /**
+     * Checks whether this node is a sequence.
+     *
+     * @return true if this node is a sequence
+     *
+     * @since 1.0.0
+     */
+    public final boolean isSequence() {
+        return this instanceof YamlSequence;
+    }
+
+    /**
+     * Checks whether this node is a scalar.
+     *
+     * @return true if this node is a scalar
+     *
+     * @since 1.0.0
+     */
+    public final boolean isScalar() {
+        return this instanceof YamlScalar;
+    }
+
+    /**
+     * Checks whether this node is a null.
+     *
+     * @return true if this node is a null
+     *
+     * @since 1.0.0
+     */
+    public final boolean isNull() {
+        return this instanceof YamlNull;
+    }
+
+    /**
+     * Returns this live mapping.
+     *
+     * @return this node
+     * @throws IllegalStateException if this node is not a mapping
+     *
+     * @since 1.0.0
+     */
+    public final YamlMapping asMapping() {
+        if (this instanceof YamlMapping node) return node;
+        throw new IllegalStateException("Expected mapping, found " + getClass().getSimpleName());
+    }
+
+    /**
+     * Returns this live sequence.
+     *
+     * @return this node
+     * @throws IllegalStateException if this node is not a sequence
+     *
+     * @since 1.0.0
+     */
+    public final YamlSequence asSequence() {
+        if (this instanceof YamlSequence node) return node;
+        throw new IllegalStateException("Expected sequence, found " + getClass().getSimpleName());
+    }
+
+    /**
+     * Returns this live scalar.
+     *
+     * @return this node
+     * @throws IllegalStateException if this node is not a scalar
+     *
+     * @since 1.0.0
+     */
+    public final YamlScalar asScalar() {
+        if (this instanceof YamlScalar node) return node;
+        throw new IllegalStateException("Expected scalar, found " + getClass().getSimpleName());
+    }
+
+    /**
      * Reads or replaces the immutable comment snapshot associated with this node.
      *
      * @return the current comment snapshot

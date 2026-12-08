@@ -6,10 +6,11 @@ Use `gaml.parse(String)` or `parse(Reader)` to obtain a `YamlDocument`. Its live
 
 ```java
 var document = gaml.parse("labels: ['true', '001']\nport: null\n");
-var root = (YamlMapping) document.root();
-var labels = (YamlSequence) root.get("labels");
-assert ((YamlScalar) labels.get(0)).value().equals("true");
-assert root.get("port") instanceof YamlNull;
+assert document.root().isMapping();
+var root = document.root().asMapping();
+var labels = root.get("labels").asSequence();
+assert labels.get(0).asScalar().asString().equals("true");
+assert root.get("port").isNull();
 assert root.get("missing") == null;
 
 var live = root.entries();
@@ -19,7 +20,7 @@ labels.set(1, new YamlScalar("002"));
 labels.add(new YamlScalar("ready"));
 var copy = document.deepCopy();
 root.remove("labels");
-assert ((YamlMapping) copy.root()).contains("labels");
+assert copy.root().asMapping().contains("labels");
 ```
 
 | Node | Operations and contract |
@@ -30,6 +31,20 @@ assert ((YamlMapping) copy.root()).contains("labels");
 | `YamlNull` | A mutable node representing explicit YAML null. Insert `new YamlNull()` for this value. Java null is invalid in a container. |
 
 Container views are structurally unmodifiable and live. Their child nodes remain editable. A node may belong to only one container. Remove it before moving it, or use `deepCopy()` for an independent child. Inserting an ancestor or an already attached child throws `IllegalArgumentException`.
+
+Use `isMapping()`, `isSequence()`, `isScalar()` and `isNull()` to inspect a node's kind. `asMapping()`, `asSequence()` and `asScalar()` return the live node and throw `IllegalStateException` for a different kind.
+
+`asString()` and `asBoolean()` require the corresponding scalar kind. `asInt()`, `asLong()`, `asBigInteger()` and `asBigDecimal()` read numeric scalars. Integral targets require an exact whole number in range. `asFloat()` and `asDouble()` round to their target precision and reject overflow or a nonzero value rounding to zero. Wrong scalar kinds throw `IllegalStateException`. Unrepresentable numbers throw `ArithmeticException`. Tree accessors never coerce strings, regardless of binding settings.
+
+```java
+var ports = YamlSequence.of(new YamlScalar(8080), new YamlScalar(9090));
+var settings = YamlMapping.of(Map.of("ports", ports));
+assert settings.get("ports").asSequence().get(0).asScalar().asInt() == 8080;
+ports.remove(0);
+assert settings.get("ports").asSequence().size() == 2;
+```
+
+The factories create mutable containers with deep copies of the supplied nodes in input order.
 
 ## Write and recover comments
 

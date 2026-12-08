@@ -15,6 +15,21 @@ import java.util.*;
  * @since 1.0.0
  */
 public final class YamlSequence extends YamlElement implements Iterable<YamlElement> {
+    /**
+     * Creates a sequence with independent copies of the supplied nodes in order.
+     *
+     * @param elements non-null nodes in sequence order
+     * @return a new mutable sequence
+     * @throws NullPointerException if any input is null
+     *
+     * @since 1.0.0
+     */
+    public static YamlSequence of(YamlElement... elements) {
+        var sequence = new YamlSequence();
+        for (var element : elements) sequence.add(element.deepCopy());
+        return sequence;
+    }
+
     private final List<YamlElement> values = new ArrayList<>();
     private final List<YamlElement> view = Collections.unmodifiableList(values);
 

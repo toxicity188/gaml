@@ -13,6 +13,7 @@ import io.github.toxicity188.gaml.exception.*;
 import io.github.toxicity188.gaml.reflect.TypeToken;
 import io.github.toxicity188.gaml.tree.*;
 import io.github.toxicity188.gaml.internal.yaml.YamlCodec;
+import io.github.toxicity188.gaml.internal.bind.BindingContext;
 import io.github.toxicity188.gaml.internal.bind.Builtins;
 
 import java.lang.reflect.*;
@@ -29,6 +30,15 @@ public final class Gaml {
     private final List<GamlBuilder.Registration> registrations;
     private final Map<TypeToken<?>, TypeAdapter<?>> cache = new HashMap<>();
     private final Map<TypeToken<?>, Deferred<?>> resolving = new LinkedHashMap<>();
+
+    /**
+     * Creates a binding configuration with the same defaults as a new builder.
+     *
+     * @since 1.0.0
+     */
+    public Gaml() {
+        this(new GamlBuilder());
+    }
 
     Gaml(GamlBuilder builder) {
         settings = new GamlBuilder(builder);
@@ -539,7 +549,7 @@ public final class Gaml {
         }
     }
 
-    private final class Operation implements SerializationContext, DeserializationContext {
+    private final class Operation implements BindingContext {
         private final String path;
         private final IdentityHashMap<Object, Boolean> active;
 
@@ -553,7 +563,13 @@ public final class Gaml {
         }
 
         private Operation child(String child) {
-            return child.isEmpty() ? this : new Operation(path + "." + child, active);
+            return child.isEmpty() ? this : at(child);
+        }
+
+        public Operation at(Object segment) {
+            var next = segment instanceof Integer index ? path + "[" + index + "]"
+                    : BindingContext.member(path, (String) segment);
+            return new Operation(next, active);
         }
 
         public YamlElement serialize(@Nullable Object value, Type type, String name) {

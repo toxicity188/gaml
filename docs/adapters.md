@@ -40,18 +40,28 @@ assert ((YamlScalar) tree.get("code")).value().equals("EU");
 assert ((YamlScalar) tree.get("label")).value().equals("west");
 ```
 
-The annotation takes an adapter class with an accessible no-argument constructor. Use exact registration for a whole type, including a parameterized `TypeToken`. Use `registerTypeHierarchyAdapter(base, adapter)` for a base type and its subtypes.
+The annotation takes an adapter class with an accessible no-argument constructor. Use exact registration for a whole type, including a parameterized `TypeToken<T>`. The typed `registerTypeAdapter(Class<T>, TypeAdapter<T>)` and `registerTypeAdapter(TypeToken<T>, TypeAdapter<T>)` overloads match the adapter to the target at compile time. The legacy `Object` overloads remain available, so a call with a mismatched adapter type can still resolve to a legacy overload. Use `registerTypeHierarchyAdapter(base, adapter)` for a base type and its subtypes.
 
 ## Change one direction
 
 ```java
-YamlSerializer<Integer> writer = (value, type, ctx) -> new YamlScalar("port-" + value);
-var custom = gaml.newBuilder().registerTypeAdapter(Integer.class, writer).create();
+var custom = gaml.newBuilder()
+        .registerSerializer(Integer.class, (value, type, ctx) -> new YamlScalar("port-" + value))
+        .create();
 assert custom.toYaml(8080).trim().equals("port-8080");
 assert custom.fromYaml("42", Integer.class) == 42;
 ```
 
-A `YamlSerializer<T>` customizes writing. A `YamlDeserializer<T>` customizes reading. The other direction delegates to the next applicable adapter. For a new wire format that must round-trip, implement both directions.
+A `YamlSerializer<T>` customizes writing. A `YamlDeserializer<T>` customizes reading. The other direction delegates to the next applicable adapter. Use `registerSerializer` and `registerDeserializer` with a class or type token to register a lambda directly. To round-trip a new wire format, register both directions.
+
+```java
+var type = new TypeToken<List<String>>() {};
+var custom = gaml.newBuilder()
+        .registerDeserializer(type, (node, declaredType, ctx) -> List.of(node.asScalar().asString()))
+        .create();
+assert custom.fromYaml("ready", type).equals(List.of("ready"));
+assert custom.toYamlTree(List.of("ready"), type).isSequence();
+```
 
 ## Wrap an existing adapter in a factory
 
@@ -79,4 +89,4 @@ assert calls.get() == 1;
 
 Selection order is property override, exact type, hierarchy, user factory, built-in, then reflection. Within a category the last applicable registration wins. A factory returns Java null to decline. `getDelegateAdapter(this, type)` starts after the registered factory. `getAdapter(type)` starts from the beginning and exposes the shared adapter.
 
-For a nested field, call `ctx.serialize(value, declaredType, "field")` or `ctx.deserialize(node, declaredType, "field")` to preserve the diagnostic path and operation-local tracking. Recursive types are supported. A cyclic Java object graph fails on write. The same configured adapters apply to typed configuration reads and writes when supplied through `YamlConfig.builder(path).gaml(custom)`.
+For a nested field, call `ctx.serialize(value, declaredType, "field")` or `ctx.deserialize(node, declaredType, "field")` to preserve the diagnostic path and operation-local tracking. Pass a literal child key, including any dots. An empty child name keeps the current path. Recursive types are supported. A cyclic Java object graph fails on write. The same configured adapters apply to typed configuration reads and writes when supplied through `YamlConfig.builder(path).gaml(custom)`.

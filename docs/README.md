@@ -4,7 +4,7 @@ Start with the task you need to perform. All examples target Java 17 and the pub
 
 | Task | Guide |
 |---|---|
-| Parse YAML, edit comments, copy nodes, understand input limits | [Documents and trees](tree.md) |
+| Parse YAML, access typed nodes and scalars, edit comments, and copy nodes | [Documents and trees](tree.md) |
 | Bind values, collections and generic records, configure names and nulls | [Java binding](binding.md) |
 | Supply a scalar codec, override one property, delegate from a factory | [Custom adapters](adapters.md) |
 | Load a file, address literal keys and indices, read and replace values | [Configuration access](config.md) |
@@ -18,10 +18,10 @@ For a complete upgrade from a user file to a typed object and back to disk, see 
 Each Java block is an independent method body. Use a method declared with `throws Exception`, enable assertions with `java -ea`, and put gaml and its runtime dependencies on the classpath. For examples using `dir`, supply a fresh, existing temporary directory. The shared setup is:
 
 ```java
-Gaml gaml = new GamlBuilder().create();
+Gaml gaml = new Gaml();
 Path dir = Files.createTempDirectory("gaml-example");
 ```
 
 Import the gaml root package and the subpackages used in the example: `tree`, `reflect`, `annotation`, `adapter`, `config`, `config.update` and `exception`. Standard-library examples use `java.util.*`, `java.io.*`, `java.nio.file.*` and `java.nio.charset.StandardCharsets`. All file contents are UTF-8. Temp files and directories belong to the calling application.
 
-Use a shared `Gaml` for binding when its registered adapters are thread-safe. A builder snapshots its settings on `create()`. Documents, live tree nodes and configs are mutable and require external synchronization when shared.
+Use a shared `Gaml` for binding when its registered adapters are thread-safe. Use `new GamlBuilder()` to register adapters or change binding options. A builder snapshots its settings on `create()`. Documents, live tree nodes and configs are mutable and require external synchronization when shared.

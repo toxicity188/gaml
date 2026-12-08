@@ -6,6 +6,7 @@ _Last updated: 2026-12-08_
 gaml binds Java 17 values and manages configuration files on the same mutable, comment-aware YAML 1.2 tree. The single Gradle Java library uses SnakeYAML Engine for parsing and emission and GeAnTyRef for generic reflection.
 
 ## Recent issues
+- [DONE] #0014 Default reflective writes omit null constructor properties that are required on read. Binding diagnostics also join keys and indices with ambiguous dots. (fixed)
 - [DONE] #0013 Publication audit found META-INF/LICENSE.md absent from Vanniktech's plainJavadocJar although the binary and sources JARs include it. [build.gradle.kts:44] (fixed)
 - [DONE] #0012 IDEA found missing nullable contracts for tree ownership, adapter dispatch and optional config state [src/main/java/io/github/toxicity188/gaml] (fixed)
 - [DONE] #0011 IntelliJ project inspection pass: first get_file_problems request timed out [gaml] (fixed)
@@ -15,8 +16,7 @@ gaml binds Java 17 values and manages configuration files on the same mutable, c
 - [DONE] #0007 Explicit null attempts reflective instantiation planning for interface-typed record properties. (fixed)
 - [DONE] #0006 A serializer-only registration suppressed delegated deserializer's explicit null opt-in. (fixed)
 - [DONE] #0005 Typed serialization accepts values incompatible with declared scalar or collection element type. (fixed)
-- [DONE] #0004 Missing version insertion occurs after defaults-first ordering and loses the version entry comment. (fixed)
-- ...and 3 older fixed issues not shown (`pjm search`, or `get_issue(issue_id)` via MCP)
+- ...and 4 older fixed issues not shown (`pjm search`, or `get_issue(issue_id)` via MCP)
 
 ## Decisions
 - Refactor: refactor: fix problem [src/main/java/io/github/toxicity188/gaml/Gaml.java]

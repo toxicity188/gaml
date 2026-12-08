@@ -45,7 +45,7 @@ public final class GamlBuilder {
     }
 
     /**
-     * Includes null properties on object writes.
+     * Includes all null properties on object writes, including those optional on input.
      *
      * @return this builder
      *
@@ -96,7 +96,7 @@ public final class GamlBuilder {
     /**
      * Registers an exact adapter or a one-direction converter.
      *
-     * @param type    complete target type or hierarchy root
+     * @param type    complete target type
      * @param adapter thread-safe adapter or directional converter
      * @return this builder
      *
@@ -109,7 +109,7 @@ public final class GamlBuilder {
     /**
      * Registers an exact adapter or a one-direction converter.
      *
-     * @param type    complete target type or hierarchy root
+     * @param type    complete target type
      * @param adapter thread-safe adapter or directional converter
      * @return this builder
      *
@@ -120,9 +120,93 @@ public final class GamlBuilder {
     }
 
     /**
+     * Registers an exact adapter.
+     *
+     * @param <T> target value type
+     * @param type target class
+     * @param adapter thread-safe adapter
+     * @return this builder
+     *
+     * @since 1.0.0
+     */
+    public <T> GamlBuilder registerTypeAdapter(Class<T> type, TypeAdapter<T> adapter) {
+        return register(0, type, adapter);
+    }
+
+    /**
+     * Registers an exact adapter.
+     *
+     * @param <T> target value type
+     * @param type complete target type
+     * @param adapter thread-safe adapter
+     * @return this builder
+     *
+     * @since 1.0.0
+     */
+    public <T> GamlBuilder registerTypeAdapter(TypeToken<T> type, TypeAdapter<T> adapter) {
+        return register(0, type.getType(), adapter);
+    }
+
+    /**
+     * Registers an exact serializer.
+     *
+     * @param <T> target value type
+     * @param type target class
+     * @param serializer thread-safe serializer
+     * @return this builder
+     *
+     * @since 1.0.0
+     */
+    public <T> GamlBuilder registerSerializer(Class<T> type, YamlSerializer<T> serializer) {
+        return register(0, type, serializer);
+    }
+
+    /**
+     * Registers an exact serializer.
+     *
+     * @param <T> target value type
+     * @param type complete target type
+     * @param serializer thread-safe serializer
+     * @return this builder
+     *
+     * @since 1.0.0
+     */
+    public <T> GamlBuilder registerSerializer(TypeToken<T> type, YamlSerializer<T> serializer) {
+        return register(0, type.getType(), serializer);
+    }
+
+    /**
+     * Registers an exact deserializer.
+     *
+     * @param <T> target value type
+     * @param type target class
+     * @param deserializer thread-safe deserializer
+     * @return this builder
+     *
+     * @since 1.0.0
+     */
+    public <T> GamlBuilder registerDeserializer(Class<T> type, YamlDeserializer<T> deserializer) {
+        return register(0, type, deserializer);
+    }
+
+    /**
+     * Registers an exact deserializer.
+     *
+     * @param <T> target value type
+     * @param type complete target type
+     * @param deserializer thread-safe deserializer
+     * @return this builder
+     *
+     * @since 1.0.0
+     */
+    public <T> GamlBuilder registerDeserializer(TypeToken<T> type, YamlDeserializer<T> deserializer) {
+        return register(0, type.getType(), deserializer);
+    }
+
+    /**
      * Registers a converter for a class and its subtypes.
      *
-     * @param type    complete target type or hierarchy root
+     * @param type    hierarchy root
      * @param adapter thread-safe adapter or directional converter
      * @return this builder
      *

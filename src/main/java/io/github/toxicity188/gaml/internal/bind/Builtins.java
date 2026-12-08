@@ -94,16 +94,16 @@ public final class Builtins {
             return adapter((v, c) -> {
                 var result = new YamlSequence();
                 if (array) for (int i = 0; i < Array.getLength(v); i++)
-                    result.add(c.serialize(Array.get(v, i), component, Integer.toString(i)));
+                    result.add(BindingContext.write(c, Array.get(v, i), component, i, null));
                 else for (var child : (Collection<?>) v)
-                    result.add(c.serialize(child, component, Integer.toString(result.size())));
+                    result.add(BindingContext.write(c, child, component, result.size(), null));
                 return result;
             }, (n, c) -> {
                 var list = (YamlSequence) n;
                 Object result = array ? Array.newInstance(GenericTypeReflector.erase(component), list.size())
                         : container(raw, Set.class.isAssignableFrom(raw) ? LinkedHashSet.class : ArrayList.class);
                 for (int i = 0; i < list.size(); i++) {
-                    Object value = c.deserialize(list.get(i), component, Integer.toString(i));
+                    Object value = BindingContext.read(c, list.get(i), component, i, null);
                     if (array) Array.set(result, i, value);
                     else ((Collection) result).add(value);
                 }
@@ -120,7 +120,7 @@ public final class Builtins {
                     if (key != Object.class) key.cast(k);
                     var name = keyName(k);
                     if (result.contains(name)) throw new IllegalArgumentException("Map key collision");
-                    result.put(name, c.serialize(e.getValue(), value, name));
+                    result.put(name, BindingContext.write(c, e.getValue(), value, name, null));
                 }
                 return result;
             }, (n, c) -> {
@@ -130,7 +130,7 @@ public final class Builtins {
                     var k = key == Object.class || key == String.class ? name : convert(name, key, true);
                     keyName(k);
                     if (result.containsKey(k)) throw new IllegalArgumentException("Map key collision");
-                    result.put(k, c.deserialize(e.getValue(), value, name));
+                    result.put(k, BindingContext.read(c, e.getValue(), value, name, null));
                 }
                 return result;
             });
@@ -175,13 +175,14 @@ public final class Builtins {
         }
         if (raw == boolean.class && value instanceof Boolean) return value;
         if (value instanceof Number n) {
-            var d = n instanceof BigDecimal decimal ? decimal : new BigDecimal(n.toString());
-            if (raw == BigDecimal.class) return d;
-            if (raw == BigInteger.class) return d.toBigIntegerExact();
-            if (raw == byte.class || raw == Byte.class) return d.byteValueExact();
-            if (raw == short.class || raw == Short.class) return d.shortValueExact();
-            if (raw == int.class || raw == Integer.class) return d.intValueExact();
-            if (raw == long.class || raw == Long.class) return d.longValueExact();
+            var scalar = new YamlScalar(n);
+            if (raw == BigDecimal.class) return scalar.asBigDecimal();
+            if (raw == BigInteger.class) return scalar.asBigInteger();
+            if (raw == byte.class || raw == Byte.class) return scalar.asBigDecimal().byteValueExact();
+            if (raw == short.class || raw == Short.class) return scalar.asBigDecimal().shortValueExact();
+            if (raw == int.class || raw == Integer.class) return scalar.asInt();
+            if (raw == long.class || raw == Long.class) return scalar.asLong();
+            var d = scalar.asBigDecimal();
             if ((raw == float.class || raw == Float.class) && Float.isFinite(d.floatValue())) return d.floatValue();
             if ((raw == double.class || raw == Double.class) && Double.isFinite(d.doubleValue()))
                 return d.doubleValue();

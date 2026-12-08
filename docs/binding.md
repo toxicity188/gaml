@@ -4,6 +4,7 @@
 |---|---|
 | `fromYaml(String/Reader, type)`, `toYaml(value[, type])` | Reading or producing YAML text. Writer overloads write to caller-owned writers. Binding leaves caller-owned readers and writers open. |
 | `toYamlTree(value[, type])`, `fromYamlTree(node, type)` | Editing, inspecting or binding an existing subtree. The resulting tree or Java value is detached. |
+| `new Gaml()` | Using the same default settings as `new GamlBuilder().create()`. |
 | `newBuilder()` | Deriving a configuration from a reusable `Gaml`. Call `create()` to apply changes to a new instance. |
 
 Use `Class<T>` for concrete classes and `TypeToken<T>` for parameterized types. A reflective `Type` overload requires the caller to match the inferred result type. Explicit types select the adapter. Writes without an explicit type use the runtime class.
@@ -51,7 +52,7 @@ record Listener(@SerializedName(value = "listen-port", alternate = {"port"}) int
 }
 var listener = gaml.fromYaml("port: 8080", Listener.class);
 assert listener.description() == null;
-var output = (YamlMapping) gaml.toYamlTree(listener);
+var output = gaml.toYamlTree(listener).asMapping();
 assert output.contains("listen-port") && !output.contains("port");
 try {
     gaml.fromYaml("port: 0", Listener.class);
@@ -80,11 +81,16 @@ Binding uses one `@YamlConstructor`, otherwise the canonical record constructor,
 | Primitive or `@YamlNonNull` constructor parameter | Fails | Fails |
 | Writable field on no-arg object | Keeps its initializer | Assigns null to a nullable reference; primitive/non-null fails |
 
-Null object properties are omitted by default. If a reference constructor parameter requires presence but accepts null, use `serializeNulls()` to preserve the property across a round trip. Map values, sequence entries and explicit tree nodes preserve null.
+By default, a null object property is written when its constructor parameter requires presence and accepts explicit null. The binding omits other null object properties unless `serializeNulls()` is enabled. Map values, sequence entries and explicit tree nodes preserve null.
 
 ```java
 record Label(String text) {}
-var withNulls = gaml.newBuilder().serializeNulls().create();
-assert ((YamlMapping) gaml.toYamlTree(new Label(null))).size() == 0;
-assert withNulls.fromYaml(withNulls.toYaml(new Label(null)), Label.class).text() == null;
+var original = new Label(null);
+var yaml = gaml.toYaml(original);
+assert gaml.parse(yaml).root().asMapping().get("text").isNull();
+assert original.equals(gaml.fromYaml(yaml, Label.class));
 ```
+
+## Error paths
+
+Binding diagnostics use `$` for the operation root and paths such as `$.server.port`, `$.servers[0].port` and `$.permissions["plugin.admin"]`. Keys with special characters, empty keys and numeric keys use quoted brackets. Sequence indices use unquoted brackets.

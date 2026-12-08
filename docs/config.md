@@ -31,7 +31,7 @@ config.save();
 assert Files.exists(path);
 ```
 
-`root()` and untyped `get(path)` return live nodes. `read(Class/TypeToken)` binds the entire root. Typed `get(path, Class/TypeToken)` binds one subtree and returns a detached result. For example, use `config.get("hosts", new TypeToken<List<String>>() {})` for a list. `set` replaces the whole subtree, including its previous unknown fields and node comments. `set(path, null)` stores an explicit null. `remove(path)` detaches and returns the previous node, or null for a missing mapping key.
+`root()` and untyped `get(path)` return live nodes. `read(Class/TypeToken)` binds the entire root. Typed `get(path, Class/TypeToken)` binds one subtree and returns a detached result. For example, use `config.get("hosts", new TypeToken<List<String>>() {})` for a list. `set` replaces the whole subtree, including its previous unknown fields and node comments. `set(path, null)` stores an explicit null. Typed operations share the [binding rules](binding.md) for null properties. Binding error paths start at the root of the bound value, which may be a subtree selected by `get`. `remove(path)` detaches and returns the previous node, or null for a missing mapping key.
 
 ## Address keys and indices
 

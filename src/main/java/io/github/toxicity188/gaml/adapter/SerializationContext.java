@@ -22,7 +22,7 @@ public interface SerializationContext {
      *
      * @param value Java value to write
      * @param type  complete requested Java type
-     * @param child child name for diagnostics
+     * @param child literal child key, or an empty string to keep the current path
      * @return the detached YAML node
      *
      * @since 1.0.0
@@ -34,7 +34,7 @@ public interface SerializationContext {
      *
      * @param value   Java value to write
      * @param type    complete requested Java type
-     * @param child   child name for diagnostics
+     * @param child   literal child key, or an empty string to keep the current path
      * @param adapter property override, or null for normal lookup
      * @return the detached YAML node
      *

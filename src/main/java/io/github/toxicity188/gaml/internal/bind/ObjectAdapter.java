@@ -205,8 +205,8 @@ final class ObjectAdapter implements TypeAdapter<Object> {
         for (var p : properties) {
             try {
                 var v = p.accessor == null ? p.field.get(value) : p.accessor.invoke(value);
-                if (v == null && !nulls) continue;
-                map.put(p.name, c.serialize(v, p.type, p.name, p.adapter));
+                if (v == null && !nulls && (p.argument < 0 || p.nullable || p.nonnull)) continue;
+                map.put(p.name, BindingContext.write(c, v, p.type, p.name, p.adapter));
                 map.keyComments(p.name, p.comments);
             } catch (ReflectiveOperationException e) {
                 throw failure(c.path(), e);
@@ -222,21 +222,21 @@ final class ObjectAdapter implements TypeAdapter<Object> {
         for (var e : map) {
             var p = inputs.get(e.getKey());
             if (p == null) {
-                if (strict) throw invalid("Unknown property at " + c.path() + "." + e.getKey());
+                if (strict) throw invalid("Unknown property at " + BindingContext.member(c.path(), e.getKey()));
                 continue;
             }
-            if (values.containsKey(p)) throw invalid("Multiple names for " + c.path() + "." + p.name);
+            if (values.containsKey(p)) throw invalid("Multiple names for " + BindingContext.member(c.path(), p.name));
             if (p.nonnull && e.getValue() instanceof YamlNull)
-                throw invalid("Null property at " + c.path() + "." + p.name);
+                throw invalid("Null property at " + BindingContext.member(c.path(), p.name));
             if (p.argument < 0 && Modifier.isFinal(p.field.getModifiers()))
                 throw invalid("Cannot assign final field " + p.field);
-            Object v = c.deserialize(e.getValue(), p.type, e.getKey(), p.adapter);
+            Object v = BindingContext.read(c, e.getValue(), p.type, e.getKey(), p.adapter);
             values.put(p, v);
             if (p.argument >= 0) args[p.argument] = v;
         }
         for (var p : properties)
             if (p.argument >= 0 && !p.nullable && !values.containsKey(p))
-                throw invalid("Missing required property " + c.path() + "." + p.name);
+                throw invalid("Missing required property " + BindingContext.member(c.path(), p.name));
         try {
             var result = constructor.newInstance(args);
             for (var entry : values.entrySet())

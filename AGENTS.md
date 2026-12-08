@@ -91,7 +91,7 @@ Dependencies flow from public facades to tree and internal implementations. The 
 `Gaml` is reusable and immutable in configuration after construction. `GamlBuilder` builds independent snapshots. Provide at least:
 
 ```java
-var gaml = new GamlBuilder().create();
+var gaml = new Gaml();
 String yaml = gaml.toYaml(value);
 String typedYaml = gaml.toYaml(value, type);
 var data = gaml.fromYaml(yaml, ServerConfig.class);
@@ -137,7 +137,7 @@ Constructor selection (after custom adapters): exactly one `@YamlConstructor`; o
 - `@SerializedName(value, alternate)` supports field, parameter, record component and accessor. Primary name writes, aliases read only. Validate conflicts in merged property metadata and across properties; reject input with multiple aliases for the same property. Match record annotations without double-counting compiler propagation.
 - Naming policy: identity, lower-case-with-dashes, lower-case-with-underscores; explicit name wins. Exclude static, transient, synthetic and `@YamlIgnore` members. Do not silently omit required constructor args. `@YamlComment` emits before-comments from an object; it does not imply existing document comments survive replacement.
 - Missing required constructor parameter fails; explicitly nullable missing parameter receives null. Unannotated reference parameters are required to be present but accept explicit null unless non-null is declared. Primitive/non-null explicit null fails. Missing no-arg writable field retains initializer. Unknown object properties ignored by default; configurable failure. Strict type conversion by default; optional explicit coercion. Reject fractional-to-integral conversion, overflow, invalid enum names and unsupported scalar kinds. Never conflate missing with null.
-- Omit null object properties by default (Gson-like); `serializeNulls()` includes them. Document that omission can make required nullable fields fail round trip if not explicitly nullable; enable null output where needed. Preserve null sequence entries, map values and explicit tree nodes. `toYaml(null)` emits a YAML null document.
+- Write null object properties by default when the corresponding constructor parameter requires presence and accepts explicit null. Omit other null object properties unless `serializeNulls()` is enabled. Preserve null sequence entries, map values and explicit tree nodes. `toYaml(null)` emits a YAML null document.
 - Built-ins: String, char, boolean, primitive/wrapper numbers, BigInteger, BigDecimal, enum, primitive/object arrays, Collection/List, Set, Map, Object and tree variants. Object uses ordered maps, lists, scalar values and null. Default mutable implementations: ArrayList, LinkedHashSet, LinkedHashMap. Sets remove duplicates in encounter order. Concrete collection classes need supported construction and correct element types; fail rather than returning a nonassignable class.
 - Mapping keys are strings in the tree. Typed Map supports String, integral and Enum keys via explicit reversible codecs; reject null, complex keys and collisions after conversion. Do not call arbitrary `toString()` for Map keys. Reject unsupported polymorphic reads unless an adapter is registered. Define declared-vs-runtime type behavior: explicit type selects its adapter; no explicit type uses runtime class, and Object may delegate to runtime type for writing; no automatic class tags.
 

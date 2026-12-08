@@ -17,14 +17,9 @@ record Settings(Map<String, List<Server>> servers) {}
 
 static Settings example(Path directory) throws IOException {
     var gaml = new GamlBuilder()
-            .registerTypeAdapter(Host.class, new TypeAdapter<Host>() {
-                public YamlElement write(Host host, SerializationContext context) {
-                    return new YamlScalar(host.name());
-                }
-                public Host read(YamlElement node, DeserializationContext context) {
-                    return new Host((String) ((YamlScalar) node).value());
-                }
-            }).create();
+            .registerSerializer(Host.class, (host, type, context) -> new YamlScalar(host.name()))
+            .registerDeserializer(Host.class, (node, type, context) -> new Host(node.asScalar().asString()))
+            .create();
     var path = directory.resolve("config.yml");
     Files.writeString(path, "version: 1\nlegacy: [{host: example.org, port: 9090}]\n");
     var template = "version: 2\nservers: {primary: []}\n";
@@ -42,10 +37,10 @@ static Settings example(Path directory) throws IOException {
 
 ## Binding
 
-`GamlBuilder.create()` snapshots registrations and options. Share a `Gaml` across threads when its custom adapters are thread-safe. Use `newBuilder()` to fork its configuration. A `TypeToken` identifies the complete generic type.
+`new Gaml()` uses default binding settings. `GamlBuilder.create()` snapshots registrations and options. Share a `Gaml` across threads when its custom adapters are thread-safe. Use `newBuilder()` to fork its configuration. A `TypeToken` identifies the complete generic type.
 
 ```java
-var gaml = new GamlBuilder().create();
+var gaml = new Gaml();
 var type = new TypeToken<List<Server>>() {};
 var servers = gaml.fromYaml(yaml, type);
 YamlElement tree = gaml.toYamlTree(servers, type);
@@ -55,11 +50,11 @@ String output = gaml.toYaml(detached, type);
 
 An explicit type selects its adapter. Untyped writes and declared Object values use runtime types. Untyped reads produce ordered maps, lists, exact numbers, strings, booleans and null. Raw collections use Object semantics. Map keys support strings, integral values and enum names. Fractional integral values, overflow, non-finite numbers, unresolved variables and lower-bounded wildcard reads fail. Use a concrete upper bound or an exact adapter for wildcard reads. The parameterized type factory does not accept nonstatic members requiring an owner.
 
-Register exact adapters, hierarchy adapters, factories, serializers or deserializers on the builder. A property-level `@YamlAdapter` takes priority, followed by exact type, hierarchy, factory, built-ins and reflection. The most recent registration wins within each category. A one-direction registration delegates the opposite direction. Factories can call `getDelegateAdapter(this, type)`. Contexts belong to one operation. Pass child values through the context to preserve path and cycle tracking.
+Register exact adapters, hierarchy adapters, factories, serializers or deserializers on the builder. A property-level `@YamlAdapter` takes priority, followed by exact type, hierarchy, factory, built-ins and reflection. The most recent registration wins within each category. A one-direction registration delegates the opposite direction. Factories can call `getDelegateAdapter(this, type)`. Contexts belong to one operation. Pass child values through the context to preserve path and cycle tracking. Binding errors use paths such as `$.servers[0].port` and `$.permissions["plugin.admin"]`.
 
 Constructor selection uses `@YamlConstructor`, the record canonical constructor, a unique matching named constructor, then a no-argument constructor. Compile ordinary classes with `-parameters` or supply `@SerializedName`. Records use their accessors. Static, transient, synthetic and ignored fields are excluded. Final fields must be constructor-bound for reading. Open inaccessible JPMS packages or register an adapter.
 
-By default, missing constructor arguments fail, explicit null is allowed for reference parameters, and missing writable fields retain initializers. Use runtime `@YamlNullable` for optional parameters and `@YamlNonNull` to reject explicit null. Null object properties are omitted unless `serializeNulls()` is enabled. Enable this option when omission would lose a required reference property. Null collection entries and map values are retained. Unknown properties are ignored unless `failOnUnknownProperties()` is enabled. Scalar coercion is opt-in through `coerceScalars()`.
+By default, missing constructor arguments fail, explicit null is allowed for reference parameters, and missing writable fields retain initializers. Use runtime `@YamlNullable` for optional parameters and `@YamlNonNull` to reject explicit null. A null reference property is written by default when its constructor parameter requires presence and accepts explicit null. Use `serializeNulls()` to include other null object properties. Null collection entries and map values are retained. Unknown properties are ignored unless `failOnUnknownProperties()` is enabled. Scalar coercion is opt-in through `coerceScalars()`.
 
 ## Tree and paths
 
