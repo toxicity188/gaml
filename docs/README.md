@@ -15,7 +15,7 @@ For a complete upgrade from a user file to a typed object and back to disk, see 
 
 ## Running the examples
 
-Each Java block is an independent method body. Use a method declared with `throws Exception`, enable assertions with `java -ea`, and put gaml and its runtime dependencies on the classpath. For examples using `dir`, supply a fresh, existing temporary directory. The shared setup is:
+Each Java block is an independent method body. Use a method declared with `throws Exception`, enable assertions with `java -ea`, and put the default gaml JAR on the classpath. For examples using `dir`, supply a fresh, existing temporary directory. The shared setup is:
 
 ```java
 Gaml gaml = new Gaml();
@@ -25,3 +25,7 @@ Path dir = Files.createTempDirectory("gaml-example");
 Import the gaml root package and the subpackages used in the example: `tree`, `reflect`, `annotation`, `adapter`, `config`, `config.update` and `exception`. Standard-library examples use `java.util.*`, `java.io.*`, `java.nio.file.*` and `java.nio.charset.StandardCharsets`. All file contents are UTF-8. Temp files and directories belong to the calling application.
 
 Use a shared `Gaml` for binding when its registered adapters are thread-safe. Use `new GamlBuilder()` to register adapters or change binding options. A builder snapshots its settings on `create()`. Documents, live tree nodes and configs are mutable and require external synchronization when shared.
+
+## Distribution
+
+The default `io.github.toxicity188.gaml:gaml` artifact embeds SnakeYAML Engine under `io.github.toxicity188.gaml.internal.snakeyaml` and GeAnTyRef under `io.github.toxicity188.gaml.internal.geantyref`. Both packages are private implementation details. The POM and Gradle Module Metadata omit the bundled libraries. Their upstream license files are in `META-INF/licenses/` inside the binary.

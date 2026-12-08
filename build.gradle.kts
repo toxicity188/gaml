@@ -1,10 +1,12 @@
 import com.vanniktech.maven.publish.JavaLibrary
 import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.SourcesJar
+import org.gradle.api.attributes.Bundling
 import org.gradle.jvm.tasks.Jar
 
 plugins {
     `java-library`
+    id("com.gradleup.shadow") version "9.6.1"
     id("com.vanniktech.maven.publish") version "0.37.0"
     id("dev.yumi.gradle.licenser") version "4.0.0"
 }
@@ -20,15 +22,55 @@ java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(17))
 }
 
+val embedded = configurations.create("embedded") {
+    isCanBeConsumed = false
+}
+
+configurations.compileClasspath {
+    extendsFrom(embedded)
+}
+
+configurations.testImplementation {
+    extendsFrom(embedded)
+}
+
 dependencies {
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
 
-    implementation("org.snakeyaml:snakeyaml-engine:3.2")
-    implementation("io.leangen.geantyref:geantyref:2.0.1")
+    add(embedded.name, "org.snakeyaml:snakeyaml-engine:3.2")
+    add(embedded.name, "io.leangen.geantyref:geantyref:2.0.1")
     compileOnlyApi("org.jetbrains:annotations:26.1.0")
 
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+shadow {
+    addShadowVariantIntoJavaComponent.set(false)
+}
+
+tasks.jar {
+    enabled = false
+}
+
+tasks.shadowJar {
+    archiveClassifier.set("")
+    configurations.set(listOf(embedded))
+    relocate("org.snakeyaml.engine.v2", "io.github.toxicity188.gaml.internal.snakeyaml")
+    relocate("org.snakeyaml.engine.external", "io.github.toxicity188.gaml.internal.snakeyaml.external")
+    relocate("io.leangen.geantyref", "io.github.toxicity188.gaml.internal.geantyref")
+    from("licenses") {
+        into("META-INF/licenses")
+    }
+}
+
+// Keep the Java component's API and runtime metadata while replacing its binary.
+listOf(configurations.apiElements, configurations.runtimeElements).forEach { elements ->
+    elements.configure {
+        attributes.attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.SHADOWED))
+        outgoing.artifacts.clear()
+        outgoing.artifact(tasks.shadowJar)
+    }
 }
 
 tasks.test {

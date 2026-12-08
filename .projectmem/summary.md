@@ -6,6 +6,8 @@ _Last updated: 2026-12-08_
 gaml binds Java 17 values and manages configuration files on the same mutable, comment-aware YAML 1.2 tree. The single Gradle Java library uses SnakeYAML Engine for parsing and emission and GeAnTyRef for generic reflection.
 
 ## Recent issues
+- [DONE] #0016 JAR audit found five SnakeYAML Engine 3.2 vendored escaper classes under org.snakeyaml.engine.external, outside the org.snakeyaml.engine.v2 relocation. [build.gradle.kts] (fixed)
+- [DONE] #0015 Gradle 9.9.3 deprecates the Kotlin DSL configurations.creating delegate used for the embedded dependency configuration. [build.gradle.kts:25] (fixed)
 - [DONE] #0014 Default reflective writes omit null constructor properties that are required on read. Binding diagnostics also join keys and indices with ambiguous dots. (fixed)
 - [DONE] #0013 Publication audit found META-INF/LICENSE.md absent from Vanniktech's plainJavadocJar although the binary and sources JARs include it. [build.gradle.kts:44] (fixed)
 - [DONE] #0012 IDEA found missing nullable contracts for tree ownership, adapter dispatch and optional config state [src/main/java/io/github/toxicity188/gaml] (fixed)
@@ -14,13 +16,12 @@ gaml binds Java 17 values and manages configuration files on the same mutable, c
 - [DONE] #0009 Enum constants with class bodies selected a reflective adapter for their anonymous subclass. (fixed)
 - [DONE] #0008 A factory catching nested lookup failure could publish dependent adapters tied to abandoned placeholders. (fixed)
 - [DONE] #0007 Explicit null attempts reflective instantiation planning for interface-typed record properties. (fixed)
-- [DONE] #0006 A serializer-only registration suppressed delegated deserializer's explicit null opt-in. (fixed)
-- [DONE] #0005 Typed serialization accepts values incompatible with declared scalar or collection element type. (fixed)
-- ...and 4 older fixed issues not shown (`pjm search`, or `get_issue(issue_id)` via MCP)
+- ...and 6 older fixed issues not shown (`pjm search`, or `get_issue(issue_id)` via MCP)
 
 ## Decisions
 - Refactor: refactor: fix problem [src/main/java/io/github/toxicity188/gaml/Gaml.java]
 - Use java-mesh's Yumi Licenser 4.0.0 and Vanniktech Maven Publish 0.37.0 for MIT headers and signed release publication. Preserve io.github.toxicity188.gaml:gaml and gate publishing on stable GitHub Release tags matching project_version. [build.gradle.kts:1]
+- Use Shadow 9.6.1 to make the relocated binary the Java component's API and runtime artifact, preserving Vanniktech signing, sources, Javadoc, and compile-only annotations. Isolate bundled dependencies from published metadata.
 
 ## Notes
 - New feature: feat: update API [src/main/java/io/github/toxicity188/gaml/Gaml.java]
