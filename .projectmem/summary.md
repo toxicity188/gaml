@@ -6,6 +6,7 @@ _Last updated: 2026-12-08_
 gaml binds Java 17 values and manages configuration files on the same mutable, comment-aware YAML 1.2 tree. The single Gradle Java library uses SnakeYAML Engine for parsing and emission and GeAnTyRef for generic reflection.
 
 ## Recent issues
+- [DONE] #0019 Renovate PR #1 proposes changing the GitHub Actions JDK from Java 17 to Java 25. [renovate.json] (fixed)
 - [DONE] #0018 Sandbox wrapper download for Gradle 9.9.3 fails with SocketException during build verification. [gradle/wrapper/gradle-wrapper.properties] (fixed)
 - [DONE] #0017 Kotlin constructor variance made ObjectAdapter reject List<T> fields whose constructor accepts List<? extends T>. [src/main/java/io/github/toxicity188/gaml/internal/bind/ObjectAdapter.java] (fixed)
 - [DONE] #0016 JAR audit found five SnakeYAML Engine 3.2 vendored escaper classes under org.snakeyaml.engine.external, outside the org.snakeyaml.engine.v2 relocation. [build.gradle.kts] (fixed)
@@ -15,8 +16,7 @@ gaml binds Java 17 values and manages configuration files on the same mutable, c
 - [DONE] #0012 IDEA found missing nullable contracts for tree ownership, adapter dispatch and optional config state [src/main/java/io/github/toxicity188/gaml] (fixed)
 - [DONE] #0011 IntelliJ project inspection pass: first get_file_problems request timed out [gaml] (fixed)
 - [DONE] #0010 Ordinary Java getter annotations did not participate in property names or aliases. (fixed)
-- [DONE] #0009 Enum constants with class bodies selected a reflective adapter for their anonymous subclass. (fixed)
-- ...and 8 older fixed issues not shown (`pjm search`, or `get_issue(issue_id)` via MCP)
+- ...and 9 older fixed issues not shown (`pjm search`, or `get_issue(issue_id)` via MCP)
 
 ## Decisions
 - Refactor: refactor: fix problem [src/main/java/io/github/toxicity188/gaml/Gaml.java]
