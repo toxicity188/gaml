@@ -23,7 +23,7 @@ gaml binds Java 17 values and manages configuration files on the same mutable, c
 - Use java-mesh's Yumi Licenser 4.0.0 and Vanniktech Maven Publish 0.37.0 for MIT headers and signed release publication. Preserve io.github.toxicity188.gaml:gaml and gate publishing on stable GitHub Release tags matching project_version. [build.gradle.kts:1]
 
 ## Notes
-- No notes logged yet.
+- New feature: feat: update API [src/main/java/io/github/toxicity188/gaml/Gaml.java]
 
 ## Key files
 - `TreeTest.rejectsUnsupportedInputs`
